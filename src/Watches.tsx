@@ -1,0 +1,142 @@
+import { useMemo } from "react";
+import { Droplets, MessageCircle } from "lucide-react";
+import { dialText, rupees, toQuery } from "./logic.js";
+import { href } from "./nav";
+import { PICK0, useLook, usePick } from "./pick";
+import { caseOf, dialOf, metalOf, moveOf } from "./shared";
+import { CASES, DIALS, GLASS, METALS, MOVES, SIZES, STRAPS, WATER } from "./site";
+import { Stage } from "./Stage";
+import { isStart, Summary, useOrder } from "./Summary";
+
+export function Watches() {
+  const [pick, patch] = usePick();
+  const look = useLook(pick);
+  const wasStart = useMemo(() => isStart(pick), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const { q, ready, link } = useOrder(pick);
+  const c = caseOf(pick.shape);
+
+  return (
+    <div className="stay">
+      <div className="wrap">
+        <h1>Build your watch</h1>
+        <p className="lead">Choose a case, a metal, a dial and a strap and watch the price add up. The hands on the watch keep the real time. Drag to turn it.</p>
+        <div className="stay-grid">
+          <div className="bench">
+            <Stage kind="watch" look={look} still="hero" live={!wasStart} label={`${dialOf(pick.dial).name} dial ${c.name.toLowerCase()} watch`} hint="Drag to turn" />
+            <p className="bench-says" aria-live="polite">
+              <b>{c.name}</b>, {metalOf(pick.metal).name.toLowerCase()}, {dialOf(pick.dial).name.toLowerCase()} dial. {rupees(q.total)}
+            </p>
+            {pick.time !== null && (
+              <button type="button" className="btn small sunbtn" onClick={() => patch({ time: null })}>Hands held at {dialText(pick.time)}. Show real time</button>
+            )}
+          </div>
+
+          <div className="choices">
+            <fieldset>
+              <legend>Case</legend>
+              <div className="chips">
+                {CASES.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={pick.shape === x.id} onClick={() => patch({ shape: x.id })}>
+                    {x.name}<small>{rupees(x.price)}</small>
+                  </button>
+                ))}
+              </div>
+              <p className="fine">{c.blurb}</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Size <span><a href={`${href("fit/")}#wrist`}>Not sure? Check your wrist</a></span></legend>
+              <div className="chips">
+                {SIZES.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={pick.size === x.id} onClick={() => patch({ size: x.id })}>
+                    {x.mm} mm<small>{x.note}{x.extra ? ` · + ${rupees(x.extra)}` : ""}</small>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Case metal</legend>
+              <div className="swatches" role="group" aria-label="Case metal">
+                {METALS.map((x) => (
+                  <button key={x.id} type="button" className="swatchrow" aria-pressed={pick.metal === x.id} onClick={() => patch({ metal: x.id })}>
+                    <i className="swatch" data-m={x.id} aria-hidden />
+                    <span>{x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"}</small></span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Dial</legend>
+              <div className="swatches" role="group" aria-label="Dial">
+                {DIALS.map((x) => (
+                  <button key={x.id} type="button" className="swatchrow" aria-pressed={pick.dial === x.id} onClick={() => patch({ dial: x.id })}>
+                    <i className="swatch" data-d={x.id} aria-hidden />
+                    <span>{x.name}<small>{x.note}</small></span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Strap</legend>
+              <div className="swatches" role="group" aria-label="Strap">
+                {STRAPS.map((x) => (
+                  <button key={x.id} type="button" className="swatchrow" aria-pressed={pick.strap === x.id} onClick={() => patch({ strap: x.id })}>
+                    <i className="swatch" data-s={x.id} data-m={x.id === "bracelet" ? pick.metal : undefined} aria-hidden />
+                    <span>{x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"}</small></span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Movement</legend>
+              <div className="chips">
+                {MOVES.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={pick.move === x.id} onClick={() => patch({ move: x.id })}>
+                    {x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"}</small>
+                  </button>
+                ))}
+              </div>
+              <p className="fine">{moveOf(pick.move).blurb}</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Glass and water</legend>
+              <div className="chips">
+                {GLASS.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={pick.glass === x.id} onClick={() => patch({ glass: x.id })}>
+                    {x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"} · {x.note}</small>
+                  </button>
+                ))}
+              </div>
+              <div className="chips tints">
+                {WATER.map((x) => (
+                  <button key={x.id} type="button" aria-pressed={pick.water === x.id} onClick={() => patch({ water: x.id })}>
+                    <Droplets size={16} aria-hidden />{x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"} · {x.note}</small>
+                  </button>
+                ))}
+              </div>
+              <p className="fine"><a href={`${href("fit/")}#water`}>What can each rating do?</a></p>
+            </fieldset>
+
+            <aside className="nudge">
+              <b>Make it yours</b>
+              <p>Set the hands to the minute that matters and have the back engraved.</p>
+              <a className="btn" href={`${href("moment/")}${toQuery(pick, PICK0)}`}>Set a moment</a>
+            </aside>
+
+            <Summary pick={pick} />
+          </div>
+        </div>
+      </div>
+
+      <div className="orderbar">
+        <p><strong>{rupees(q.total)}</strong><span>{c.name}, {metalOf(pick.metal).name.toLowerCase()}. Ready {ready}</span></p>
+        <a className="btn main" href={link} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Send</a>
+      </div>
+    </div>
+  );
+}

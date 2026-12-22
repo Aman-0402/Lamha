@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.env.*
+.playwright-cli/
+_preview.*
+_t.html

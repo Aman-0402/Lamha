@@ -1,0 +1,45 @@
+# Agent.md: Lamha
+
+Sample watch shop website, one of the portfolio demos. React, TypeScript, Vite 8, three.js, lucide-react, plain CSS in `src/index.css`. No Tailwind. Look: a watchmaker's bench at night. Midnight blue, brass and ivory, one signal red (the seconds hand), Bodoni Moda headings, Manrope for text, pill buttons, a ring of minute ticks behind each 3D picture.
+
+## Rules
+
+- **Commit and push to `origin/main` after every change**, without waiting to be asked.
+- **No co-author.** No `Co-Authored-By` line or any other co-author or tool attribution in commits.
+- Add an entry to "Progress" below with every change, and keep "Still to do" current.
+- Keep `noindex`. No real shop's name, brand, prices or photos, no invented reviews or ratings. No online payment. The water guide and service dates are a sample guide, not a promise.
+- This repository is public: no lead data, no secrets.
+- Respect `prefers-reduced-motion`. Keep the page free of sideways scroll from 320px to 2560px.
+- Content width is 1450px (`.wrap` in `src/index.css`). Phones matter most: check every change at 390px.
+
+## Commands
+
+`npm run dev` (:5199), `npm test`, `npm run check`, `npm run build`. To preview the build: `npx vite preview --base /Lamha/` (in Git Bash put `MSYS_NO_PATHCONV=1` first). A push to `main` deploys through `.github/workflows/pages.yml`.
+
+## Map
+
+| File | What |
+|---|---|
+| `src/site.ts` | All content: cases, metals, dials, straps, sizes, movements, glass, water, occasions, care, FAQ |
+| `src/logic.js` | The watch price and ready day (Sundays skipped), time on the dial, wrist and case fit, strap hole, service dates, shareable address, engraving text rules, the sample diary, WhatsApp messages (tests in `test/`) |
+| `src/home3d/watch.ts` | A watch built from curves and canvas drawings: `outline` gives each case's shape; dial and caseback are drawn on canvases; hands, crown, lugs and a closed strap (ribbon or bracelet links) |
+| `src/home3d/piece.ts` | The watch as a model: hands keep real time (or a held minute), turn to the back with the strap going away, and `film(t)` for the opening film |
+| `src/home3d/shop.ts` | The shop as a cut-away room; its wall clock keeps real time |
+| `src/home3d/studio.ts`, `view.ts` | Renderer and lights; one model on screen with drag to turn (draws only while on screen) |
+| `src/home3d/stills.ts`, `film.ts` | Dev only: the pictures in `public/photos/` and the opening film |
+| `src/pick.ts`, `Summary.tsx` | The buyer's choices (kept in the address bar) and the price card shared by the builder and the moment page |
+| `src/Stage.tsx` | A model in a frame: a picture first, live 3D on wide screens, "Turn it in 3D" on phones, and live as soon as the watch is changed |
+| `src/Home.tsx`, `Watches.tsx` (builder), `Moment.tsx`, `Fit.tsx`, `Visit.tsx`, `Pages.tsx` (Gallery, About), `Widgets.tsx` (clock setter, wrist drawing), `Calendar.tsx` | The pages |
+| `src/Intro.tsx` | Plays the film once per visit; the name settles with the film's clock; a drawn dial stands in if it cannot play; `?intro` replays it |
+
+Each page is its own HTML file (`data-page` picks what to show). After changing how a model looks, redraw the pictures (`shoot()` in `stills.ts`, run from the dev server) and the film.
+
+To remake the film: in the dev server call `const f = await mountFilm(960, 1.5)` from `src/home3d/film.ts`, save `f.frame(i / 30)` for each frame up to `LENGTH`, then encode with ffmpeg as H.264 (`-vf scale=960:720 -crf 28 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709). Its last frame is the watch on the home page.
+
+## Progress
+
+- 2026-12-22: first version: opening film, home, builder with live price, set-a-moment page with engraved back, fit and care, try-on booking, gallery, about.
+
+## Still to do
+
+- A real shop's name, phone, address, prices and its own photos before use.

@@ -1,0 +1,50 @@
+// Dev only, not part of the build. Draws the models as pictures: run `npm run dev`, then in the browser console
+// `(await import("/src/home3d/stills.ts")).shoot()` returns [file name, webp data URL] pairs for public/photos/.
+import { CASES, type DialId, type Kind, type MetalId, type StrapId, type CaseId } from "../site";
+import { buildModel, START, type Look } from "./build";
+import { fontReady } from "./kit";
+import { makeStudio } from "./studio";
+
+/** One finish for each case's picture, so the gallery shows the range. */
+const FINISH: Record<CaseId, { metal: MetalId; dial: DialId; strap: StrapId }> = {
+  round: { metal: "steel", dial: "midnight", strap: "tan" },
+  cushion: { metal: "gold", dial: "ivory", strap: "black" },
+  tank: { metal: "rose", dial: "salmon", strap: "tan" },
+  octagon: { metal: "black", dial: "black", strap: "bracelet" },
+  tonneau: { metal: "steel", dial: "forest", strap: "olive" },
+};
+
+const SHOTS: [file: string, kind: Kind, look: Look, w: number, h: number][] = [
+  ["hero", "watch", START, 1000, 800],
+  ...CASES.map((c) => [`case-${c.id}`, "watch", { ...START, shape: c.id, ...FINISH[c.id] }, 900, 700] as [string, Kind, Look, number, number]),
+  ["back", "watch", { ...START, back: true, text: "FOR RIYA\n21.02.2027" }, 900, 700],
+  ["shop", "shop", START, 1000, 800],
+];
+
+export async function shoot(only?: string[]) {
+  await fontReady();
+  const studio = makeStudio(true);
+  studio.renderer.setPixelRatio(1);
+  const out: [string, string][] = [];
+  for (const [file, kind, look, w, h] of SHOTS) {
+    if (only && !only.includes(file)) continue;
+    studio.renderer.setSize(w, h, false);
+    studio.camera.aspect = w / h;
+    studio.camera.updateProjectionMatrix();
+    const model = buildModel(kind, look);
+    studio.scene.add(model.group);
+    model.update(0, look);
+    // The turn to the back and the strap settle over a few frames.
+    for (let i = 0; i < 80; i++) model.update(0.001 * (i + 1), look);
+    model.update(0, look);
+    studio.setMood(model.mood);
+    studio.look(studio.fit(model.radius), model.target, model.azimuth, model.elevation);
+    studio.renderer.shadowMap.needsUpdate = true;
+    studio.renderer.render(studio.scene, studio.camera);
+    out.push([file, studio.renderer.domElement.toDataURL("image/webp", 0.88)]);
+    studio.scene.remove(model.group);
+    model.dispose();
+  }
+  studio.dispose();
+  return out;
+}

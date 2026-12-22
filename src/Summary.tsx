@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link2, MessageCircle } from "lucide-react";
-import { START } from "./home3d/build";
+import { START } from "./home3d/start";
 import { dayText, dialText, quote, readyDay, rupees, today, watchText, whatsappUrl } from "./logic.js";
 import { DATA, type Pick } from "./pick";
 import { caseOf, dialOf, metalOf, sizeOf, strapOf } from "./shared";
@@ -10,7 +10,8 @@ import { PLACE } from "./site";
 export function useOrder(pick: Pick, name = "") {
   const q = quote(pick, DATA);
   const ready = dayText(readyDay(today(), q.days));
-  const names = `${caseOf(pick.shape).name} case, ${sizeOf(pick.size).mm} mm, ${metalOf(pick.metal).name.toLowerCase()}, ${dialOf(pick.dial).name.toLowerCase()} dial, ${strapOf(pick.strap).name.toLowerCase()}`;
+  const kind = caseOf(pick.shape);
+  const names = `${kind.name} ${kind.group === "smart" ? "watch" : "case"}, ${sizeOf(pick.size).mm} mm, ${metalOf(pick.metal).name.toLowerCase()}, ${dialOf(pick.dial).name.toLowerCase()} ${kind.group === "smart" ? "face" : "dial"}, ${strapOf(pick.strap).name.toLowerCase()}`;
   const link = whatsappUrl(PLACE.phone, watchText({
     place: PLACE.name, names, lines: q.lines, total: q.total, ready, name: name.trim(),
     time: pick.time === null ? "" : dialText(pick.time), text: pick.text,

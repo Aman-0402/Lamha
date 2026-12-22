@@ -31,7 +31,7 @@ export default defineConfig(({ command }) => ({
         moment: html("./moment/index.html"),
         fit: html("./fit/index.html"),
         visit: html("./visit/index.html"),
-        gallery: html("./gallery/index.html"),
+        collection: html("./collection/index.html"),
         about: html("./about/index.html"),
       },
     },

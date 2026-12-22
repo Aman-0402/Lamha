@@ -1,12 +1,24 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, CalendarCheck, Clock, MapPin, Ruler, Watch } from "lucide-react";
-import { START } from "./home3d/build";
-import { caseFit, dialText, parseWrist, rupees, bestSize } from "./logic.js";
+import { START } from "./home3d/start";
+import { caseFit, dialText, parseWrist, quote, rupees, bestSize, toQuery } from "./logic.js";
+import { DATA, PICK0 } from "./pick";
 import { href } from "./nav";
 import { dialOf, photo } from "./shared";
-import { CASES, DIALS, PLACE, PROMISES, SIZES, STEPS, type DialId } from "./site";
+import { CASES, DIALS, GROUPS, PLACE, PROMISES, SIZES, STEPS, type CaseId, type DialId, type GroupId } from "./site";
 import { Stage } from "./Stage";
 import { ClockSetter, WristDraw } from "./Widgets";
+
+/** The picture that stands for each family. */
+const TILE: Record<GroupId, CaseId> = { dress: "cushion", sport: "diver", smart: "smart" };
+const NEW = CASES.filter((c) => ["diver", "chrono", "smart"].includes(c.id));
+
+/** Watches on a chain: each opens in the builder with the chain already on. */
+const CHAINS = [
+  { file: "chain-steel", name: "Steel on a chain", note: "A round case and midnight dial on a steel curb chain.", pick: { ...PICK0, shape: "round", metal: "steel", dial: "midnight", strap: "chain" } },
+  { file: "chain-gold", name: "Gold on a chain", note: "A cushion case with an ivory dial, all in gold.", pick: { ...PICK0, shape: "cushion", metal: "gold", dial: "ivory", strap: "chain" } },
+  { file: "chain-rose", name: "Rose on a chain", note: "A slim tank in rose gold with a salmon dial.", pick: { ...PICK0, shape: "tank", metal: "rose", dial: "salmon", strap: "chain" } },
+] as const;
 
 export function Home() {
   const [dial, setDial] = useState<DialId>(START.dial);
@@ -51,27 +63,58 @@ export function Home() {
 
       <section className="section">
         <div className="wrap">
-          <h2>Five cases, drawn in 3D</h2>
-          <p className="lead">Each shape wears differently. Open one in the builder to turn it, change the metal and dial, and see the price.</p>
-          <ul className="shapes">
-            {CASES.map((c) => (
-              <li key={c.id}>
-                <a href={`${href("watches/")}?s=${c.id}`}>
-                  <img src={photo(`case-${c.id}`)} alt={`${c.name} case watch`} width={900} height={700} loading="lazy" />
-                  <span><b>{c.name}</b><small>{c.blurb}</small><em>from {rupees(c.price)}</em></span>
-                </a>
-              </li>
-            ))}
-            <li className="shapes-more">
-              <a href={href("watches/")}>
-                <span><b>Make it yours</b><small>Metal, dial, strap, movement, glass and a back with your words.</small><em>Open the builder <ArrowRight size={16} aria-hidden /></em></span>
-              </a>
-            </li>
+          <h2>Dress, sport, digital and smart</h2>
+          <p className="lead">Nine styles in three families. Each is a 3D model with the real time on it. Open one to turn it, change the metal, dial and strap, and see the price.</p>
+          <ul className="groups-grid">
+            {GROUPS.map((g) => {
+              return (
+                <li key={g.id}>
+                  <a href={`${href("collection/")}?g=${g.id}`}>
+                    <img src={photo(`case-${TILE[g.id]}`)} alt="" width={900} height={700} loading="lazy" />
+                    <span><b>{g.name}</b><small>{g.note}</small><em>from {rupees(Math.min(...CASES.filter((c) => c.group === g.id).map((c) => c.price)))}</em></span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>
 
       <section className="section tint">
+        <div className="wrap">
+          <h2>New this season</h2>
+          <p className="lead">A diver with a turning bezel, a chronograph with three small dials and a smart watch with a screen. Tap one to turn it.</p>
+          <ul className="shapes">
+            {NEW.map((c) => (
+              <li key={c.id}>
+                <a href={`${href("collection/")}?i=${c.id}`}>
+                  <img src={photo(`case-${c.id}`)} alt={`${c.name} watch`} width={900} height={700} loading="lazy" />
+                  <span><b>{c.name}</b><small>{c.blurb}</small><em>from {rupees(c.price)}</em></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <h2>Watches on a chain</h2>
+          <p className="lead">A twisted curb chain in the same metal as the case. It catches the light as the watch turns, and links can be taken out to fit your wrist.</p>
+          <ul className="shapes">
+            {CHAINS.map((c) => (
+              <li key={c.file}>
+                <a href={`${href("watches/")}${toQuery(c.pick, PICK0)}`}>
+                  <img src={photo(c.file)} alt={c.name} width={900} height={700} loading="lazy" />
+                  <span><b>{c.name}</b><small>{c.note}</small><em>{rupees(quote(c.pick, DATA).total)}</em></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="wrap split">
           <div>
             <h2>Which minute?</h2>

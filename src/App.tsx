@@ -5,13 +5,14 @@ import { Home } from "./Home";
 import { whatsappUrl } from "./logic.js";
 import { Moment } from "./Moment";
 import { href, page } from "./nav";
-import { About, Gallery } from "./Pages";
+import { Collection } from "./Collection";
+import { About } from "./Pages";
 import { DEVELOPER, PLACE } from "./site";
 import { Visit } from "./Visit";
 import { Watches } from "./Watches";
 
 const hello = whatsappUrl(PLACE.phone, `Hello ${PLACE.name}, I have a question.`);
-const PAGES = { home: Home, watches: Watches, moment: Moment, fit: Fit, visit: Visit, gallery: Gallery, about: About };
+const PAGES = { home: Home, watches: Watches, moment: Moment, fit: Fit, visit: Visit, collection: Collection, about: About };
 
 export default function App() {
   const Page = PAGES[page];

@@ -147,8 +147,8 @@ export function quote(pick, data) {
   const water = data.water.find((x) => x.id === pick.water);
   const engraved = pick.text.trim().length > 0;
   const lines = [
-    { label: `${c.name} case, ${size.mm} mm`, price: c.price + size.extra },
-    { label: `${metal.name}, ${dial.name.toLowerCase()} dial`, price: metal.extra + dial.extra },
+    { label: `${c.name} ${c.group === "smart" ? "watch" : "case"}, ${size.mm} mm`, price: c.price + size.extra },
+    { label: `${metal.name}, ${dial.name.toLowerCase()} ${c.group === "smart" ? "face" : "dial"}`, price: metal.extra + dial.extra },
     { label: strap.name, price: strap.extra },
     { label: `${move.name} movement`, price: move.extra },
     { label: glass.name, price: glass.extra },

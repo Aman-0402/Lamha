@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { START, type Look } from "./home3d/build";
+import type { Look } from "./home3d/watch";
+import { START } from "./home3d/start";
 import { fromQuery, toQuery } from "./logic.js";
 import { CASES, DIALS, ENGRAVE, GLASS, METALS, MOVES, SIZES, STRAPS, WATER } from "./site";
 
@@ -13,7 +14,14 @@ const IDS = {
   size: SIZES.map((x) => x.id), move: MOVES.map((x) => x.id), glass: GLASS.map((x) => x.id), water: WATER.map((x) => x.id),
 };
 
-export const readPick = (search: string): Pick => fromQuery(search, PICK0, IDS) as Pick;
+/** Smart and digital watches have their own movement and the others never do, so a pick always carries one that fits its case. */
+export function movesFor(shape: string) {
+  const group = CASES.find((c) => c.id === shape)?.group;
+  return MOVES.filter((m) => (group === "smart" ? m.id === (shape === "smart" ? "smart" : "digital") : m.id !== "smart" && m.id !== "digital"));
+}
+export const fitMove = (p: Pick): Pick => (movesFor(p.shape).some((m) => m.id === p.move) ? p : { ...p, move: movesFor(p.shape)[0].id });
+
+export const readPick = (search: string): Pick => fitMove(fromQuery(search, PICK0, IDS) as Pick);
 
 /** The choices, kept in the address bar so the page can be sent to a friend. */
 export function usePick() {
@@ -21,7 +29,7 @@ export function usePick() {
   useEffect(() => {
     history.replaceState(null, "", `${location.pathname}${toQuery(pick, PICK0)}`);
   }, [pick]);
-  const patch = (p: Partial<Pick>) => set((c) => ({ ...c, ...p }));
+  const patch = (p: Partial<Pick>) => set((c) => fitMove({ ...c, ...p }));
   return [pick, patch] as const;
 }
 

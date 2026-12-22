@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { Droplets, MessageCircle } from "lucide-react";
 import { dialText, rupees, toQuery } from "./logic.js";
 import { href } from "./nav";
-import { PICK0, useLook, usePick } from "./pick";
+import { movesFor, PICK0, useLook, usePick } from "./pick";
 import { caseOf, dialOf, metalOf, moveOf } from "./shared";
-import { CASES, DIALS, GLASS, METALS, MOVES, SIZES, STRAPS, WATER } from "./site";
+import { CASES, DIALS, GLASS, GROUPS, METALS, SIZES, STRAPS, WATER } from "./site";
 import { Stage } from "./Stage";
 import { isStart, Summary, useOrder } from "./Summary";
 
@@ -19,12 +19,12 @@ export function Watches() {
     <div className="stay">
       <div className="wrap">
         <h1>Build your watch</h1>
-        <p className="lead">Choose a case, a metal, a dial and a strap and watch the price add up. The hands on the watch keep the real time. Drag to turn it.</p>
+        <p className="lead">Choose a style, a metal, a dial and a strap and watch the price add up. The watch keeps the real time. Drag to turn it.</p>
         <div className="stay-grid">
           <div className="bench">
-            <Stage kind="watch" look={look} still="hero" live={!wasStart} label={`${dialOf(pick.dial).name} dial ${c.name.toLowerCase()} watch`} hint="Drag to turn" />
+            <Stage kind="watch" look={look} still="hero" live={!wasStart} label={`${dialOf(pick.dial).name} ${c.group === "smart" ? "face" : "dial"} ${c.name.toLowerCase()} watch`} hint="Drag to turn" />
             <p className="bench-says" aria-live="polite">
-              <b>{c.name}</b>, {metalOf(pick.metal).name.toLowerCase()}, {dialOf(pick.dial).name.toLowerCase()} dial. {rupees(q.total)}
+              <b>{c.name}</b>, {metalOf(pick.metal).name.toLowerCase()}, {dialOf(pick.dial).name.toLowerCase()} {c.group === "smart" ? "face" : "dial"}. {rupees(q.total)}
             </p>
             {pick.time !== null && (
               <button type="button" className="btn small sunbtn" onClick={() => patch({ time: null })}>Hands held at {dialText(pick.time)}. Show real time</button>
@@ -33,14 +33,19 @@ export function Watches() {
 
           <div className="choices">
             <fieldset>
-              <legend>Case</legend>
-              <div className="chips">
-                {CASES.map((x) => (
-                  <button key={x.id} type="button" aria-pressed={pick.shape === x.id} onClick={() => patch({ shape: x.id })}>
-                    {x.name}<small>{rupees(x.price)}</small>
-                  </button>
-                ))}
-              </div>
+              <legend>Style</legend>
+              {GROUPS.map((g) => (
+                <div key={g.id} role="group" aria-label={g.name} className="chipgroup">
+                  <p className="fine">{g.name}</p>
+                  <div className="chips">
+                    {CASES.filter((x) => x.group === g.id).map((x) => (
+                      <button key={x.id} type="button" aria-pressed={pick.shape === x.id} onClick={() => patch({ shape: x.id })}>
+                        {x.name}<small>{rupees(x.price)}</small>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
               <p className="fine">{c.blurb}</p>
             </fieldset>
 
@@ -68,8 +73,8 @@ export function Watches() {
             </fieldset>
 
             <fieldset>
-              <legend>Dial</legend>
-              <div className="swatches" role="group" aria-label="Dial">
+              <legend>{c.group === "smart" ? "Screen face" : "Dial"}</legend>
+              <div className="swatches" role="group" aria-label={c.group === "smart" ? "Screen face" : "Dial"}>
                 {DIALS.map((x) => (
                   <button key={x.id} type="button" className="swatchrow" aria-pressed={pick.dial === x.id} onClick={() => patch({ dial: x.id })}>
                     <i className="swatch" data-d={x.id} aria-hidden />
@@ -84,7 +89,7 @@ export function Watches() {
               <div className="swatches" role="group" aria-label="Strap">
                 {STRAPS.map((x) => (
                   <button key={x.id} type="button" className="swatchrow" aria-pressed={pick.strap === x.id} onClick={() => patch({ strap: x.id })}>
-                    <i className="swatch" data-s={x.id} data-m={x.id === "bracelet" ? pick.metal : undefined} aria-hidden />
+                    <i className="swatch" data-s={x.id} data-m={x.id === "bracelet" || x.id === "chain" ? pick.metal : undefined} aria-hidden />
                     <span>{x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"}</small></span>
                   </button>
                 ))}
@@ -92,9 +97,9 @@ export function Watches() {
             </fieldset>
 
             <fieldset>
-              <legend>Movement</legend>
+              <legend>{c.group === "smart" ? "Inside" : "Movement"}</legend>
               <div className="chips">
-                {MOVES.map((x) => (
+                {movesFor(pick.shape).map((x) => (
                   <button key={x.id} type="button" aria-pressed={pick.move === x.id} onClick={() => patch({ move: x.id })}>
                     {x.name}<small>{x.extra ? `+ ${rupees(x.extra)}` : "Included"}</small>
                   </button>

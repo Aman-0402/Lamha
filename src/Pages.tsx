@@ -1,42 +1,7 @@
 import { CalendarCheck, Clock, MapPin, Phone, RotateCw, Wrench } from "lucide-react";
-import { rupees } from "./logic.js";
 import { href } from "./nav";
-import { photo } from "./shared";
-import { CASES, FAQ, PLACE } from "./site";
+import { FAQ, PLACE } from "./site";
 import { Stage } from "./Stage";
-
-export function Gallery() {
-  return (
-    <div className="page">
-      <div className="wrap">
-        <h1>Gallery</h1>
-        <p className="lead">Every case we make, and the shop. These pictures are drawn from the same 3D models as the builder, so what you see is what you can order.</p>
-        <ul className="cards gallery">
-          {CASES.map((c) => (
-            <li key={c.id}>
-              <img src={photo(`case-${c.id}`)} alt={`${c.name} case watch`} width={900} height={700} loading="lazy" />
-              <h2>{c.name}</h2>
-              <p>{c.blurb}</p>
-              <div><b>from {rupees(c.price)}</b><a href={`${href("watches/")}?s=${c.id}`}>Open in the builder</a></div>
-            </li>
-          ))}
-          <li>
-            <img src={photo("back")} alt="The back of a watch, engraved with two lines of words" width={900} height={700} loading="lazy" />
-            <h2>The back</h2>
-            <p>Two lines of your own words, engraved. The ring of small letters around it is ours.</p>
-            <div><b>+ {rupees(300)}</b><a href={href("moment/")}>Write yours</a></div>
-          </li>
-          <li>
-            <img src={photo("shop")} alt="A cut-away of the shop" width={1000} height={800} loading="lazy" />
-            <h2>The shop</h2>
-            <p>A cabinet wall of watches, a counter and a bench for straps.</p>
-            <div><b>Vadodara</b><a href={href("about/")}>About the shop</a></div>
-          </li>
-        </ul>
-      </div>
-    </div>
-  );
-}
 
 export function About() {
   return (
@@ -46,7 +11,7 @@ export function About() {
         <p className="lead">Lamha means a moment. It is a small, made-up watch shop in Vadodara, built to show what a watch shop's website can do. Everything on it, from the prices to the address, is a sample.</p>
 
         <ul className="cards4 does">
-          <li><Watch3 /><h2>We sell</h2><p>Watches built to order from five cases, five dials, five straps and three movements.</p></li>
+          <li><Watch3 /><h2>We sell</h2><p>Watches built to order: nine styles from dress to diver, digital and smart, in five dials and five straps.</p></li>
           <li><RotateCw size={26} aria-hidden /><h2>We engrave</h2><p>Two lines on the back, and the hands set to the minute you choose.</p></li>
           <li><Wrench size={26} aria-hidden /><h2>We look after</h2><p>Batteries, straps, seals and services. Strap fitting is free for life.</p></li>
           <li><Clock size={26} aria-hidden /><h2>We keep time</h2><p>Every watch is set against a reference clock before it leaves.</p></li>

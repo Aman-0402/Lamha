@@ -10,7 +10,7 @@ export const NAV = [
   { label: "Moment", slug: "moment/", Icon: Clock, hint: "Set the hands, engrave the back" },
   { label: "Fit and care", slug: "fit/", Icon: Ruler, hint: "Your wrist, water, service" },
   { label: "Try on", slug: "visit/", Icon: CalendarCheck, hint: "Pick a day and a time" },
-  { label: "Gallery", slug: "gallery/", Icon: Images, hint: "Every case, and the shop" },
+  { label: "Collection", slug: "collection/", Icon: Images, hint: "Dress, sport, digital and smart" },
   { label: "About", slug: "about/", Icon: Store, hint: "The shop and how to find it" },
 ];
 const current = page === "home" ? "" : `${page}/`;

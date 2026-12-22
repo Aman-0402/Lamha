@@ -12,16 +12,18 @@ export const DEVELOPER = { name: "Aman Raj", phone: "9852104967" };
 
 /* ---------- The watch ---------- */
 
-export type CaseId = "round" | "cushion" | "tank" | "octagon" | "tonneau";
+export type CaseId = "round" | "cushion" | "tank" | "octagon" | "tonneau" | "diver" | "chrono" | "digital" | "smart";
+export type GroupId = "dress" | "sport" | "smart";
 export type MetalId = "steel" | "gold" | "rose" | "black";
 export type DialId = "ivory" | "midnight" | "forest" | "black" | "salmon";
-export type StrapId = "tan" | "black" | "olive" | "nylon" | "bracelet";
+export type StrapId = "tan" | "black" | "olive" | "nylon" | "bracelet" | "chain";
 export type SizeId = "s" | "m" | "l";
-export type MoveId = "quartz" | "automatic" | "solar";
+export type MoveId = "quartz" | "automatic" | "solar" | "smart" | "digital";
 export type Kind = "watch" | "shop";
 
 export type CaseShape = {
   id: CaseId;
+  group: GroupId;
   name: string;
   blurb: string;
   price: number;
@@ -32,11 +34,21 @@ export type CaseShape = {
 };
 
 export const CASES: CaseShape[] = [
-  { id: "round", name: "Round", blurb: "The one every watch is measured against. It suits any wrist and any outfit.", price: 5200, reach: 1.2, across: 1 },
-  { id: "cushion", name: "Cushion", blurb: "A square with soft corners. It sits low and looks bigger than its size.", price: 6400, reach: 1.18, across: 1 },
-  { id: "tank", name: "Tank", blurb: "Tall and slim, with a straight line from strap to strap. Dressy and light.", price: 5800, reach: 1.15, across: 0.72 },
-  { id: "octagon", name: "Octagon", blurb: "Eight flat sides that catch the light one after another. A bold shape for a thin wrist.", price: 7200, reach: 1.2, across: 1 },
-  { id: "tonneau", name: "Tonneau", blurb: "Barrel-shaped, curved to follow the wrist. Wears comfortably all day.", price: 6800, reach: 1.24, across: 0.82 },
+  { id: "round", group: "dress", name: "Round", blurb: "The one every watch is measured against. It suits any wrist and any outfit.", price: 5200, reach: 1.2, across: 1 },
+  { id: "cushion", group: "dress", name: "Cushion", blurb: "A square with soft corners. It sits low and looks bigger than its size.", price: 6400, reach: 1.18, across: 1 },
+  { id: "tank", group: "dress", name: "Tank", blurb: "Tall and slim, with a straight line from strap to strap. Dressy and light.", price: 5800, reach: 1.15, across: 0.72 },
+  { id: "octagon", group: "dress", name: "Octagon", blurb: "Eight flat sides that catch the light one after another. A bold shape for a thin wrist.", price: 7200, reach: 1.2, across: 1 },
+  { id: "tonneau", group: "dress", name: "Tonneau", blurb: "Barrel-shaped, curved to follow the wrist. Wears comfortably all day.", price: 6800, reach: 1.24, across: 0.82 },
+  { id: "diver", group: "sport", name: "Diver", blurb: "A round case with a turning bezel, a screwed-down crown and hands that glow in the dark. Made for the pool, the sea and the shower.", price: 8400, reach: 1.22, across: 1 },
+  { id: "chrono", group: "sport", name: "Chronograph", blurb: "Three small dials and two buttons that time anything to a fraction of a second. A stopwatch you wear.", price: 9800, reach: 1.22, across: 1 },
+  { id: "digital", group: "smart", name: "Digital", blurb: "A square screen with the time, the date, an alarm and a stopwatch. Light, loud and cheerful, and nearly impossible to break.", price: 3200, reach: 1.12, across: 0.9 },
+  { id: "smart", group: "smart", name: "Smart", blurb: "A bright screen with the time, your steps and the date. Charges in an hour and lasts a week. The hands are drawn on the glass.", price: 12900, reach: 1.2, across: 0.86 },
+];
+
+export const GROUPS: { id: GroupId; name: string; note: string }[] = [
+  { id: "dress", name: "Dress watches", note: "Five cases for a shirt cuff, a wedding and every day" },
+  { id: "sport", name: "Sport watches", note: "A diver and a chronograph, built for water and for timing" },
+  { id: "smart", name: "Digital and smart", note: "A cheerful LCD and a screen that tracks your day" },
 ];
 
 export type Metal = { id: MetalId; name: string; extra: number; note: string };
@@ -63,6 +75,7 @@ export const STRAPS: Strap[] = [
   { id: "olive", name: "Olive leather", extra: 300, note: "Stitched calf leather" },
   { id: "nylon", name: "Navy nylon", extra: 0, note: "Woven, dries in minutes" },
   { id: "bracelet", name: "Bracelet", extra: 1800, note: "Links in your case metal" },
+  { id: "chain", name: "Chain", extra: 2400, note: "Twisted curb chain in your case metal" },
 ];
 
 export type Size = { id: SizeId; name: string; mm: number; extra: number; note: string };
@@ -76,6 +89,8 @@ export type Move = { id: MoveId; name: string; extra: number; days: number; blur
 export const MOVES: Move[] = [
   { id: "quartz", name: "Quartz", extra: 0, days: 2, blurb: "A battery and a tiny crystal. The second hand steps once a second, and it keeps time to a minute a month.", sweep: false },
   { id: "automatic", name: "Automatic", extra: 6500, days: 5, blurb: "Wound by the motion of your wrist, no battery. The second hand sweeps. See it through the glass back.", sweep: true },
+  { id: "smart", name: "Smart", extra: 0, days: 4, blurb: "A bright screen with the time, the date and your steps. It charges in an hour on a small cradle and lasts about a week.", sweep: false },
+  { id: "digital", name: "Digital", extra: 0, days: 2, blurb: "An LCD with an alarm and a stopwatch. The battery lasts for years and the watch shrugs off knocks.", sweep: false },
   { id: "solar", name: "Solar", extra: 2800, days: 4, blurb: "Any light charges it, and a full charge runs for months in a drawer. No battery to change.", sweep: false },
 ];
 
@@ -128,6 +143,8 @@ export const SERVICE = {
   quartz: { months: 30, what: "a new battery, a seal check and a clean" },
   automatic: { months: 60, what: "a full service: movement cleaned, oiled and timed" },
   solar: { months: 60, what: "a seal check, a power check and a clean" },
+  smart: { months: 24, what: "a battery check, the latest software and a clean" },
+  digital: { months: 36, what: "a new battery and a seal check" },
 } as const;
 
 /* ---------- Words ---------- */

@@ -4,8 +4,10 @@ import type { Kind } from "../site";
 import { buildPiece } from "./piece";
 import type { Look } from "./watch";
 import { buildShop } from "./shop";
+import { START } from "./start";
 
 export type { Look };
+export { START };
 
 export type Model = {
   kind: Kind;
@@ -23,12 +25,9 @@ export type Model = {
   update: (time: number, look: Look) => void;
   /** A tap on the picture: returns true when it did something. */
   poke?: (ray: THREE.Raycaster, time: number) => boolean;
-  /** Film only: draws the model at second `t` of the opening film. */
-  film?: (t: number) => void;
   dispose: () => void;
 };
 
-export const START: Look = { shape: "round", metal: "steel", dial: "midnight", strap: "tan", size: "m", move: "quartz", time: null, text: "", back: false };
 
 export function buildModel(kind: Kind, look: Look = START): Model {
   return kind === "shop" ? buildShop() : buildPiece(look);

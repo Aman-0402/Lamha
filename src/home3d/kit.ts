@@ -9,7 +9,7 @@ export const fontReady = () =>
     new Promise((r) => setTimeout(r, 1500)),
   ]);
 
-/** A small seeded random number generator, so the pictures and the film show the same watch every time. */
+/** A small seeded random number generator, so the pictures show the same watch every time. */
 export function rng(seed: number) {
   let a = seed >>> 0;
   return () => {

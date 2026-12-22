@@ -23,22 +23,22 @@ Sample watch shop website, one of the portfolio demos. React, TypeScript, Vite 8
 | `src/site.ts` | All content: cases, metals, dials, straps, sizes, movements, glass, water, occasions, care, FAQ |
 | `src/logic.js` | The watch price and ready day (Sundays skipped), time on the dial, wrist and case fit, strap hole, service dates, shareable address, engraving text rules, the sample diary, WhatsApp messages (tests in `test/`) |
 | `src/home3d/watch.ts` | A watch built from curves and canvas drawings: `outline` gives each case's shape; dial and caseback are drawn on canvases; hands, crown, lugs and a closed strap (ribbon or bracelet links) |
-| `src/home3d/piece.ts` | The watch as a model: hands keep real time (or a held minute), turn to the back with the strap going away, and `film(t)` for the opening film |
+| `src/home3d/piece.ts` | The watch as a model: hands keep real time (or a held minute) and turn to the back with the strap going away (bracelet and curb chain are drawn link by link) |
 | `src/home3d/shop.ts` | The shop as a cut-away room; its wall clock keeps real time |
 | `src/home3d/studio.ts`, `view.ts` | Renderer and lights; one model on screen with drag to turn (draws only while on screen) |
-| `src/home3d/stills.ts`, `film.ts` | Dev only: the pictures in `public/photos/` and the opening film |
+| `src/home3d/stills.ts`, `film.ts` | Dev only: the pictures in `public/photos/` (`case-*`, `chain-*`, hero, back, shop) |
 | `src/pick.ts`, `Summary.tsx` | The buyer's choices (kept in the address bar) and the price card shared by the builder and the moment page |
 | `src/Stage.tsx` | A model in a frame: a picture first, live 3D on wide screens, "Turn it in 3D" on phones, and live as soon as the watch is changed |
-| `src/Home.tsx`, `Watches.tsx` (builder), `Moment.tsx`, `Fit.tsx`, `Visit.tsx`, `Pages.tsx` (Gallery, About), `Widgets.tsx` (clock setter, wrist drawing), `Calendar.tsx` | The pages |
-| `src/Intro.tsx` | Plays the film once per visit; the name settles with the film's clock; a drawn dial stands in if it cannot play; `?intro` replays it |
+| `src/Home.tsx`, `Watches.tsx` (builder), `Moment.tsx`, `Fit.tsx`, `Visit.tsx`, `Collection.tsx` (group chips, cards, a dialog with live 3D), `Pages.tsx` (About), `Widgets.tsx` (clock setter, wrist drawing), `Calendar.tsx` | The pages |
+| `src/Intro.tsx` | Loading page, SVG and text only: sixty marks light up round a dial as the page loads, the hands wind to 10:10, the name settles, then the screen lifts like a curtain. Waits for fonts and the hero still (4.2 s at most); once per visit; `?intro` replays it; skipped with reduced motion |
 
-Each page is its own HTML file (`data-page` picks what to show). After changing how a model looks, redraw the pictures (`shoot()` in `stills.ts`, run from the dev server) and the film.
+Each page is its own HTML file (`data-page` picks what to show). After changing how a model looks, redraw the pictures (`shoot()` in `stills.ts`, run from the dev server).
 
-To remake the film: in the dev server call `const f = await mountFilm(960, 1.5)` from `src/home3d/film.ts`, save `f.frame(i / 30)` for each frame up to `LENGTH`, then encode with ffmpeg as H.264 (`-vf scale=960:720 -crf 28 -x264-params aq-mode=3:aq-strength=1.2 -pix_fmt yuv420p -movflags +faststart -an`, BT.709). Its last frame is the watch on the home page.
 
 ## Progress
 
 - 2026-12-22: first version: opening film, home, builder with live price, set-a-moment page with engraved back, fit and care, try-on booking, gallery, about.
+- 2026-12-22: collection upgrade: diver, chronograph, digital (seven-segment LCD) and smart styles, a curb-chain strap, a Collection page replacing Gallery, home groups and a chain section, and a coded loading page replacing the film.
 
 ## Still to do
 

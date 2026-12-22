@@ -12,11 +12,18 @@ const FINISH: Record<CaseId, { metal: MetalId; dial: DialId; strap: StrapId }> =
   tank: { metal: "rose", dial: "salmon", strap: "tan" },
   octagon: { metal: "black", dial: "black", strap: "bracelet" },
   tonneau: { metal: "steel", dial: "forest", strap: "olive" },
+  diver: { metal: "steel", dial: "midnight", strap: "bracelet" },
+  chrono: { metal: "steel", dial: "ivory", strap: "black" },
+  digital: { metal: "black", dial: "black", strap: "nylon" },
+  smart: { metal: "black", dial: "black", strap: "black" },
 };
 
 const SHOTS: [file: string, kind: Kind, look: Look, w: number, h: number][] = [
   ["hero", "watch", START, 1000, 800],
   ...CASES.map((c) => [`case-${c.id}`, "watch", { ...START, shape: c.id, ...FINISH[c.id] }, 900, 700] as [string, Kind, Look, number, number]),
+  ["chain-steel", "watch", { ...START, shape: "round", metal: "steel", dial: "midnight", strap: "chain" }, 900, 700],
+  ["chain-gold", "watch", { ...START, shape: "cushion", metal: "gold", dial: "ivory", strap: "chain" }, 900, 700],
+  ["chain-rose", "watch", { ...START, shape: "tank", metal: "rose", dial: "salmon", strap: "chain" }, 900, 700],
   ["back", "watch", { ...START, back: true, text: "FOR RIYA\n21.02.2027" }, 900, 700],
   ["shop", "shop", START, 1000, 800],
 ];

@@ -1,4 +1,4 @@
-// The renderer, lights and camera shared by the page, the pictures and the film.
+// The renderer, lights and camera shared by the page, the pictures.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 

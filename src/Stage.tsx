@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Rotate3d } from "lucide-react";
-import { START, type Look } from "./home3d/build";
+import type { Look } from "./home3d/watch";
+import { START } from "./home3d/start";
 import type { View } from "./home3d/view";
 import { photo } from "./shared";
 import type { Kind } from "./site";
@@ -37,7 +38,7 @@ export function Stage({
     let gone = false;
     import("./home3d/view")
       .then(async ({ startView }) => {
-        // Setting up 3D stalls a slow machine for a moment: not while the opening film is playing.
+        // Setting up 3D stalls a slow machine for a moment: not while the loading page is showing.
         while (!gone && document.documentElement.classList.contains("intro")) await new Promise((r) => setTimeout(r, 100));
         if (gone || !host.current) return;
         const now = latest.current;

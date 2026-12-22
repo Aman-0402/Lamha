@@ -20,6 +20,8 @@ export type Look = {
 };
 
 const TAU = Math.PI * 2;
+const DAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const V2 = THREE.Vector2;
 const V3 = THREE.Vector3;
 const clamp = THREE.MathUtils.clamp;
@@ -57,7 +59,9 @@ export function outline(shape: CaseId, r: number, n = 128): THREE.Vector2[] {
     }
   };
   const across = CASES.find((c) => c.id === shape)!.across;
-  if (shape === "round") sup(2, r, r);
+  if (shape === "round" || shape === "diver" || shape === "chrono") sup(2, r, r);
+  else if (shape === "smart") sup(4.6, r * across * 1.06, r * 1.1);
+  else if (shape === "digital") sup(7, r * across * 1.02, r * 1.04);
   else if (shape === "cushion") sup(3.4, r * 0.98, r * 0.98);
   else if (shape === "tank") sup(9, r * across, r);
   else if (shape === "tonneau") sup(2.7, r * across * 1.04, r * 1.04, 0.2);
@@ -92,7 +96,9 @@ function onOutline(pts: THREE.Vector2[], k: number, grow = 1): THREE.Vector2 {
   return new V2(Math.cos(ang) * len * grow, Math.sin(ang) * len * grow);
 }
 
-function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.Vector2[], skin: DialSkin, metal: MetalId, move: MoveId, dial: DialId) {
+function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.Vector2[], skin: DialSkin, metal: MetalId, move: MoveId, dial: DialId, shape: CaseId) {
+  const sport = shape === "diver" || shape === "chrono";
+  const style = sport ? "batons" : skin.style;
   const k = S / 2 / E; // pixels per unit
   const px = (p: THREE.Vector2) => [S / 2 + p.x * k, S / 2 - p.y * k] as const;
   // Ground colour: a radial light, and a sunburst for the blue and green ones.
@@ -132,11 +138,30 @@ function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.
     const k12 = h / 12;
     const outer = onOutline(pts, k12, 0.85);
     const inner = onOutline(pts, k12, 0.69);
-    if (skin.style === "numerals") {
+    if (style === "numerals") {
       const [x, y] = px(onOutline(pts, k12, 0.72));
       g.fillStyle = skin.ink;
       g.font = `500 ${h === 0 ? 100 : 80}px "Bodoni Moda", serif`;
       g.fillText(String(h || 12), x, y + 4);
+    } else if (shape === "diver") {
+      // Round lume dots, and a triangle at twelve.
+      const [x, y] = px(onOutline(pts, k12, 0.78));
+      g.save();
+      g.shadowColor = "rgba(0,0,0,0.5)";
+      g.shadowBlur = 6;
+      g.fillStyle = "#e6f5d6";
+      g.strokeStyle = markColor;
+      g.lineWidth = 7;
+      g.beginPath();
+      if (h === 0) {
+        g.moveTo(x - 30, y - 26);
+        g.lineTo(x + 30, y - 26);
+        g.lineTo(x, y + 26);
+        g.closePath();
+      } else g.arc(x, y, h % 3 === 0 ? 27 : 20, 0, TAU);
+      g.fill();
+      g.stroke();
+      g.restore();
     } else {
       const [x1, y1] = px(inner);
       const [x2, y2] = px(outer);
@@ -165,12 +190,235 @@ function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.
   const bottom = px(onOutline(pts, 0.5, 0.52));
   g.fillStyle = skin.ink;
   g.font = `500 ${S * 0.056}px "Bodoni Moda", serif`;
-  g.fillText("LAMHA", top[0], top[1] + (skin.style === "numerals" ? S * 0.04 : S * 0.02));
+  g.fillText("LAMHA", top[0], top[1] + (style === "numerals" ? S * 0.04 : S * 0.02));
   g.font = `700 ${S * 0.026}px "Manrope", sans-serif`;
   g.globalAlpha = 0.8;
-  g.fillText(move === "automatic" ? "AUTOMATIC" : move === "solar" ? "SOLAR" : "QUARTZ", bottom[0], bottom[1]);
+  if (shape !== "chrono") g.fillText(shape === "diver" ? "DIVER  100 M" : move === "automatic" ? "AUTOMATIC" : move === "solar" ? "SOLAR" : "QUARTZ", bottom[0], bottom[1]);
   g.globalAlpha = 1;
+  // The chronograph's three small dials.
+  if (shape === "chrono") {
+    const dials: [number, number, string, number][] = [[-0.42, 0, "60", 0], [0.42, 0, "30", 0.6], [0, -0.42, "12", 0.25]];
+    for (const [fx, fy, label, hand] of dials) {
+      const cx = S / 2 + (fx * S) / 2;
+      const cy = S / 2 - (fy * S) / 2;
+      const r = S * 0.1;
+      g.save();
+      g.strokeStyle = markColor;
+      g.fillStyle = "rgba(0,0,0,0.14)";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, TAU);
+      g.fill();
+      g.stroke();
+      g.lineWidth = 3;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU;
+        g.beginPath();
+        g.moveTo(cx + Math.sin(a) * r * 0.82, cy - Math.cos(a) * r * 0.82);
+        g.lineTo(cx + Math.sin(a) * r * 0.96, cy - Math.cos(a) * r * 0.96);
+        g.stroke();
+      }
+      g.fillStyle = skin.ink;
+      g.font = `700 ${S * 0.022}px "Manrope", sans-serif`;
+      g.fillText(label, cx, cy - r * 0.55);
+      if (fx !== -0.42) {
+        g.strokeStyle = "#d8372b";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(cx, cy);
+        g.lineTo(cx + Math.sin(hand * TAU) * r * 0.8, cy - Math.cos(hand * TAU) * r * 0.8);
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
   void dial;
+}
+
+/** The turning ring on a diver or a chronograph: a minute scale for the diver, a tachymeter for the chronograph. */
+function drawBezel(g: CanvasRenderingContext2D, S: number, shape: CaseId, skin: DialSkin, metal: MetalId) {
+  const c = S / 2;
+  const insert = skin.deep === "#d59c88" || skin.deep === "#d9ccb0" ? "#14161a" : skin.deep;
+  g.fillStyle = insert;
+  g.fillRect(0, 0, S, S);
+  const light = "#f1f3f6";
+  g.strokeStyle = light;
+  g.fillStyle = light;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const R0 = S * 0.5;
+  if (shape === "diver") {
+    for (let m = 0; m < 60; m++) {
+      const a = (m / 60) * TAU;
+      const long = m % 5 === 0;
+      g.lineWidth = long ? 5 : 2.5;
+      g.beginPath();
+      g.moveTo(c + Math.sin(a) * R0 * 0.985, c - Math.cos(a) * R0 * 0.985);
+      g.lineTo(c + Math.sin(a) * R0 * (long ? 0.915 : 0.945), c - Math.cos(a) * R0 * (long ? 0.915 : 0.945));
+      g.stroke();
+    }
+    g.font = `700 ${S * 0.034}px "Manrope", sans-serif`;
+    for (let m = 10; m < 60; m += 10) {
+      const a = (m / 60) * TAU;
+      g.fillText(String(m), c + Math.sin(a) * R0 * 0.865, c - Math.cos(a) * R0 * 0.865);
+    }
+    g.fillStyle = "#e6f5d6";
+    g.beginPath();
+    g.arc(c, c - R0 * 0.9, S * 0.016, 0, TAU);
+    g.fill();
+  } else {
+    const nums = [500, 400, 300, 250, 200, 150, 120, 100, 90, 80, 70, 60];
+    g.font = `700 ${S * 0.026}px "Manrope", sans-serif`;
+    nums.forEach((n, i) => {
+      const a = ((i + 0.5) / nums.length) * TAU * 0.98 + 0.06;
+      g.fillText(String(n), c + Math.sin(a) * R0 * 0.935, c - Math.cos(a) * R0 * 0.935);
+    });
+    g.lineWidth = 2;
+    for (let i = 0; i < 120; i++) {
+      const a = (i / 120) * TAU;
+      g.beginPath();
+      g.moveTo(c + Math.sin(a) * R0 * 0.99, c - Math.cos(a) * R0 * 0.99);
+      g.lineTo(c + Math.sin(a) * R0 * (i % 10 ? 0.975 : 0.96), c - Math.cos(a) * R0 * (i % 10 ? 0.975 : 0.96));
+      g.stroke();
+    }
+  }
+  void metal;
+}
+
+/* ---------- The seven-segment display of the digital watch ---------- */
+
+const SEG: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg", "7": "abc", "8": "abcdefg", "9": "abcdfg" };
+
+/** One digit of an LCD at (x, y), `h` tall, with its unlit segments faintly showing. */
+function drawDigit(g: CanvasRenderingContext2D, ch: string, x: number, y: number, h: number, ink: string, ghost: string) {
+  const w = h * 0.5;
+  const t = h * 0.12;
+  const rects: Record<string, [number, number, number, number]> = {
+    a: [t * 0.6, 0, w - t * 1.2, t],
+    b: [w - t, t * 0.6, t, h / 2 - t * 0.9],
+    c: [w - t, h / 2 + t * 0.3, t, h / 2 - t * 0.9],
+    d: [t * 0.6, h - t, w - t * 1.2, t],
+    e: [0, h / 2 + t * 0.3, t, h / 2 - t * 0.9],
+    f: [0, t * 0.6, t, h / 2 - t * 0.9],
+    g: [t * 0.6, h / 2 - t / 2, w - t * 1.2, t],
+  };
+  const on = SEG[ch] ?? "";
+  for (const [k, r] of Object.entries(rects)) {
+    g.fillStyle = on.includes(k) ? ink : ghost;
+    g.fillRect(x + r[0], y + r[1], r[2], r[3]);
+  }
+  return w;
+}
+
+/** What a screen shows: the hour on a 12-hour clock, the minute, the second and the date. */
+type Clock = { h: number; m: number; s: number; day: string; date: string; pm: boolean };
+
+function drawLcd(g: CanvasRenderingContext2D, S: number, skin: DialSkin, metal: MetalId, c: Clock) {
+  const light = METAL[metal].light;
+  g.fillStyle = skin.base;
+  g.fillRect(0, 0, S, S);
+  const bg = g.createRadialGradient(S / 2, S * 0.4, S * 0.05, S / 2, S / 2, S * 0.7);
+  bg.addColorStop(0, "rgba(255,255,255,0.10)");
+  bg.addColorStop(1, "rgba(0,0,0,0.25)");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, S, S);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = skin.ink;
+  g.font = `500 ${S * 0.06}px "Bodoni Moda", serif`;
+  g.fillText("LAMHA", S / 2, S * 0.115);
+  g.font = `700 ${S * 0.026}px "Manrope", sans-serif`;
+  g.globalAlpha = 0.75;
+  g.fillText("ALARM    CHRONO    LIGHT", S / 2, S * 0.895);
+  g.globalAlpha = 1;
+  // The screen.
+  const sx = S * 0.13;
+  const sy = S * 0.22;
+  const sw = S * 0.74;
+  const sh = S * 0.56;
+  g.fillStyle = "#0a0a0a";
+  g.fillRect(sx - 8, sy - 8, sw + 16, sh + 16);
+  const lcd = g.createLinearGradient(0, sy, 0, sy + sh);
+  lcd.addColorStop(0, "#c6d1b2");
+  lcd.addColorStop(1, "#a9b799");
+  g.fillStyle = lcd;
+  g.fillRect(sx, sy, sw, sh);
+  const ink = "#1c2416";
+  const ghost = "rgba(28,36,22,0.07)";
+  // Day and date on top, then the time, and the seconds on the right.
+  g.fillStyle = ink;
+  g.font = `800 ${S * 0.045}px "Manrope", sans-serif`;
+  g.textAlign = "left";
+  g.fillText(c.day, sx + sw * 0.06, sy + sh * 0.16);
+  g.textAlign = "right";
+  g.fillText(c.date, sx + sw * 0.94, sy + sh * 0.16);
+  const h = sh * 0.4;
+  const dw = h * 0.46;
+  const gap = h * 0.08;
+  const colon = h * 0.2;
+  const hh = String(c.h).padStart(2, " ");
+  const four = [hh[0], hh[1], String(Math.floor(c.m / 10)), String(c.m % 10)];
+  const totalW = dw * 4 + gap * 3 + colon;
+  let x = sx + sw * 0.05;
+  const y = sy + sh * 0.3;
+  four.forEach((d, i) => {
+    drawDigit(g, d, x, y, h, ink, ghost);
+    x += dw + gap;
+    if (i === 1) {
+      if (c.s % 2 === 0) {
+        g.fillStyle = ink;
+        g.fillRect(x, y + h * 0.28, h * 0.1, h * 0.1);
+        g.fillRect(x, y + h * 0.6, h * 0.1, h * 0.1);
+      }
+      x += colon;
+    }
+  });
+  const sec = String(c.s).padStart(2, "0");
+  const small = h * 0.4;
+  let xs = sx + sw * 0.05 + totalW + sw * 0.02;
+  for (const d of sec) xs += drawDigit(g, d, xs, y + h - small, small, ink, ghost) + small * 0.14;
+  g.fillStyle = ink;
+  g.font = `800 ${S * 0.034}px "Manrope", sans-serif`;
+  g.textAlign = "left";
+  g.fillText(c.pm ? "PM" : "AM", sx + sw * 0.06, sy + sh * 0.9);
+  g.globalAlpha = 0.6;
+  g.fillText("ALM", sx + sw * 0.8, sy + sh * 0.9);
+  g.globalAlpha = 1;
+  void light;
+}
+
+function drawSmart(g: CanvasRenderingContext2D, S: number, c: Clock) {
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, S, S);
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = "#ff4d6d";
+  g.font = `700 ${S * 0.05}px "Manrope", sans-serif`;
+  g.fillText(`${c.day} ${c.date}`, S / 2, S * 0.2);
+  g.fillStyle = "#ffffff";
+  g.font = `800 ${S * 0.2}px "Manrope", sans-serif`;
+  g.fillText(`${c.h}:${String(c.m).padStart(2, "0")}`, S / 2, S * 0.38);
+  // Three rings: move, exercise, stand.
+  const cx = S / 2;
+  const cy = S * 0.69;
+  const rings: [number, string, number][] = [[S * 0.17, "#ff3b5c", 0.78], [S * 0.125, "#9bff5a", 0.55], [S * 0.08, "#35d6ff", 0.92]];
+  for (const [r, color, f] of rings) {
+    g.lineWidth = S * 0.032;
+    g.lineCap = "round";
+    g.strokeStyle = color + "33";
+    g.beginPath();
+    g.arc(cx, cy, r, 0, TAU);
+    g.stroke();
+    g.strokeStyle = color;
+    g.beginPath();
+    g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + f * TAU);
+    g.stroke();
+  }
+  g.fillStyle = "#ffffff";
+  g.globalAlpha = 0.85;
+  g.font = `700 ${S * 0.042}px "Manrope", sans-serif`;
+  g.fillText("7,412 steps", S / 2, S * 0.92);
+  g.globalAlpha = 1;
 }
 
 function drawBack(g: CanvasRenderingContext2D, S: number, metal: MetalId, text: string, move: MoveId) {
@@ -292,11 +540,10 @@ export type Watch = {
   group: THREE.Group;
   /** Size of the whole thing, for the camera. */
   radius: number;
-  /** Everything but the strap, for the opening film. */
+  /** Everything but the strap. */
   head: THREE.Group;
   strap: THREE.Group;
   hands: { hour: THREE.Group; minute: THREE.Group; second: THREE.Group };
-  glint: THREE.Mesh;
   /** Shows the dynamic bits: hands, the back and its words. */
   show: (seconds: number, look: Look) => void;
   /** Reads the key that tells whether the shape changed. */
@@ -346,9 +593,25 @@ export function makeWatch(look: Look): Watch {
   const uvs = dialShape.getAttribute("uv");
   const dp = dialShape.getAttribute("position");
   for (let i = 0; i < uvs.count; i++) uvs.setXY(i, dp.getX(i) / (2 * E) + 0.5, dp.getY(i) / (2 * E) + 0.5);
-  const dialTex = kit.canvasTex(1024, 1024, (g, S) => drawDial(g, S, E, scaled(pts, 1), skin, look.metal, look.move, look.dial));
+  // Smart and digital watches draw a screen that is redrawn as the time changes; the others have a printed dial.
+  const screen = look.shape === "smart" ? "smart" : look.shape === "digital" ? "lcd" : null;
+  const REST: Clock = { h: 10, m: 10, s: 35, day: "TUE", date: "22 DEC", pm: false };
+  const drawScreen = (g: CanvasRenderingContext2D, S: number, c: Clock) => (screen === "smart" ? drawSmart(g, S, c) : drawLcd(g, S, skin, look.metal, c));
+  const dialTex = kit.canvasTex(screen ? 512 : 1024, screen ? 512 : 1024, (g, S) =>
+    screen ? drawScreen(g, S, REST) : drawDial(g, S, E, scaled(pts, 1), skin, look.metal, look.move, look.dial, look.shape),
+  );
   dialTex.anisotropy = 8;
-  put(head, dialShape, m("#ffffff", { map: dialTex, roughness: 0.62, metalness: 0.05 }), 0, 0, 0.02, false);
+  put(
+    head, dialShape,
+    screen === "smart" ? kit.own(new THREE.MeshBasicMaterial({ map: dialTex })) : m("#ffffff", { map: dialTex, roughness: screen ? 0.4 : 0.62, metalness: 0.05 }),
+    0, 0, 0.02, false,
+  );
+  const sport = look.shape === "diver" || look.shape === "chrono";
+  if (sport) {
+    const outer = R * 1.02;
+    const ringTex = kit.canvasTex(1024, 1024, (g, S) => drawBezel(g, S, look.shape, skin, look.metal));
+    put(head, geo(new THREE.RingGeometry(R * 0.865, outer, 96, 1)), m("#ffffff", { map: ringTex, roughness: 0.32, metalness: 0.35, envMapIntensity: 1.6 }), 0, 0, 0.158, false);
+  }
 
   // Glass.
   const glassGeo = geo(new THREE.ShapeGeometry(toShape(scaled(pts, 0.9))));
@@ -360,24 +623,6 @@ export function makeWatch(look: Look): Watch {
   glass.renderOrder = 3;
   head.add(glass);
 
-  // A strip of light that crosses the glass (the opening film uses it).
-  const glintTex = kit.canvasTex(128, 16, (g, w, h) => {
-    const grad = g.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "rgba(255,255,255,0)");
-    grad.addColorStop(0.5, "rgba(255,255,255,1)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
-  });
-  const glint = new THREE.Mesh(
-    geo(new THREE.PlaneGeometry(E * 0.45, E * 1.5)),
-    kit.own(new THREE.MeshBasicMaterial({ map: glintTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })),
-  );
-  glint.position.set(0, 0, 0.135);
-  glint.rotation.z = 0.5;
-  glint.renderOrder = 4;
-  head.add(glint);
-
   // Hands.
   const handMat = m(skin.hands || mp.light, { roughness: 0.3, metalness: 0.9, envMapIntensity: 1.5 });
   const reach = Math.min(a, b) * 0.74;
@@ -387,11 +632,42 @@ export function makeWatch(look: Look): Watch {
     second: hand(kit, reach * 1.08, 0.014, 0.34, m("#d8372b", { roughness: 0.4, metalness: 0.5 }), 0.105),
   };
   for (const h of [hands.hour, hands.minute, hands.second]) head.add(h);
-  put(head, geo(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 24)), m("#d8372b", { roughness: 0.35, metalness: 0.6 }), 0, 0, 0.105, false).rotation.x = Math.PI / 2;
+  const cap = put(head, geo(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 24)), m("#d8372b", { roughness: 0.35, metalness: 0.6 }), 0, 0, 0.105, false);
+  cap.rotation.x = Math.PI / 2;
+  // A chronograph's small seconds hand, in the dial at nine o'clock.
+  const subHand = hand(kit, E * 0.17, 0.02, 0.05, m("#d8372b", { roughness: 0.4, metalness: 0.5 }), 0.065);
+  subHand.position.set(-0.42 * E, 0, 0);
+  subHand.visible = look.shape === "chrono";
+  head.add(subHand);
+  if (screen) for (const h of [hands.hour, hands.minute, hands.second, cap]) h.visible = false;
 
-  // Crown at three o'clock.
-  const crown = put(head, geo(new THREE.CylinderGeometry(0.2, 0.2, 0.34, 28)), metal, a + 0.12, 0, -depth / 2 - 0.05, true);
-  crown.rotation.z = Math.PI / 2;
+  // Crown, buttons and pushers.
+  const midZ = -depth / 2 - 0.05;
+  const stud = (r: number, len: number, x: number, y: number, rz: number) => {
+    const o = put(head, geo(new THREE.CylinderGeometry(r, r, len, 24)), metal, x, y, midZ, true);
+    o.rotation.z = rz;
+    return o;
+  };
+  if (look.shape === "digital") {
+    for (const sx of [1, -1])
+      for (const sy of [1, -1]) put(head, geo(new THREE.BoxGeometry(0.26, 0.5, 0.5)), metal, sx * (a + 0.07), sy * b * 0.5, midZ, true);
+  } else if (look.shape === "smart") {
+    const crown = stud(0.27, 0.3, a + 0.1, b * 0.22, Math.PI / 2);
+    crown.scale.set(1, 1, 1);
+    put(head, geo(new THREE.BoxGeometry(0.2, 0.62, 0.42)), metal, a + 0.04, -b * 0.34, midZ, true);
+  } else {
+    stud(0.2, 0.34, a + 0.12, 0, Math.PI / 2);
+    if (look.shape === "diver") put(head, geo(new THREE.BoxGeometry(0.3, 0.74, 0.54)), metal, a + 0.0, 0, midZ, true);
+    if (look.shape === "chrono")
+      for (const sy of [1, -1]) {
+        const ang = sy * 0.5;
+        const px = Math.cos(ang) * (R + 0.2);
+        const py = Math.sin(ang) * (R + 0.2);
+        stud(0.12, 0.34, px, py, ang - Math.PI / 2);
+        const cap2 = put(head, geo(new THREE.CylinderGeometry(0.17, 0.17, 0.08, 20)), metal, Math.cos(ang) * (R + 0.4), Math.sin(ang) * (R + 0.4), midZ, true);
+        cap2.rotation.z = ang - Math.PI / 2;
+      }
+  }
 
   // Lugs and strap.
   const strapW = Math.min(size.mm * 0.052, 2 * a * 0.78);
@@ -425,7 +701,41 @@ export function makeWatch(look: Look): Watch {
     return out;
   };
   const sKey = look.strap;
-  if (sKey === "bracelet") {
+  if (sKey === "chain") {
+    // A curb chain: oval links that lie flat and twist a little, each leaning the other way.
+    const ring = geo(new THREE.TorusGeometry(1, 0.2, 8, 22));
+    const gap = 0.34;
+    for (const sign of [1, -1]) {
+      const path = half(sign);
+      const lens = [0];
+      for (let i = 1; i < path.length; i++) lens.push(lens[i - 1] + path[i].distanceTo(path[i - 1]));
+      const total = lens[lens.length - 1];
+      const count = Math.floor((total - 0.2) / gap);
+      for (let k = 0; k < count; k++) {
+        const at = 0.2 + k * gap + 0.2;
+        let j = 1;
+        while (j < lens.length - 1 && lens[j] < at) j++;
+        const f = (at - lens[j - 1]) / (lens[j] - lens[j - 1] || 1);
+        const p = path[j - 1].clone().lerp(path[j], f);
+        const t = path[j].clone().sub(path[j - 1]).normalize();
+        const nrm = new V3(0, -t.z, t.y);
+        // Three small links side by side in each row, the rows leaning opposite ways like a curb chain.
+        for (let c = -1; c <= 1; c++) {
+          const mesh = new THREE.Mesh(ring, (k + c) % 2 ? metal : satin);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          const lean = new THREE.Matrix4().makeRotationY(((k + c) % 2 ? 1 : -1) * 0.45);
+          mesh.matrix
+            .makeBasis(new V3(1, 0, 0), t, nrm)
+            .setPosition(p.clone().addScaledVector(new V3(1, 0, 0), c * strapW * 0.32))
+            .multiply(lean)
+            .scale(new V3(strapW * 0.17, gap * 0.78, 0.22));
+          mesh.matrixAutoUpdate = false;
+          strap.add(mesh);
+        }
+      }
+    }
+  } else if (sKey === "bracelet") {
     const link = geo(new THREE.BoxGeometry(strapW * 0.96, 0.44, 0.2));
     const pin = geo(new THREE.CylinderGeometry(0.06, 0.06, strapW * 0.98, 10));
     for (const sign of [1, -1]) {
@@ -516,6 +826,7 @@ export function makeWatch(look: Look): Watch {
   center.position.z = -zc;
 
   const mix = { back: look.back ? 1 : 0, strap: 1 };
+  let drawn = "";
 
   function show(seconds: number, now: Look) {
     // Hands: the held moment, or the real time. At time 0 everything rests at ten past ten.
@@ -532,6 +843,22 @@ export function makeWatch(look: Look): Watch {
       mins = (d.getHours() % 12) * 60 + d.getMinutes();
       sec = d.getSeconds() + d.getMilliseconds() / 1000;
     }
+    if (screen) {
+      const d = new Date();
+      const held = seconds !== 0 && now.time !== null ? now.time : seconds === 0 ? mins : null;
+      const h24 = held !== null ? Math.floor(held / 60) : d.getHours();
+      const mm = held !== null ? held % 60 : d.getMinutes();
+      const ss = seconds === 0 ? 35 : Math.floor((Date.now() / 1000) % 60);
+      const h12 = h24 % 12 || 12;
+      const stamp = `${h12}:${mm}:${screen === "lcd" ? ss : 0}:${h24 >= 12}`;
+      if (stamp !== drawn) {
+        drawn = stamp;
+        const cv = dialTex.image as HTMLCanvasElement;
+        drawScreen(cv.getContext("2d")!, cv.width, { h: h12, m: mm, s: ss, day: DAYS[d.getDay()], date: `${d.getDate()} ${MONTHS[d.getMonth()]}`, pm: h24 >= 12 });
+        dialTex.needsUpdate = true;
+      }
+    }
+    subHand.rotation.z = -((sec % 60) / 60) * TAU;
     const sweep = now.move === "automatic";
     const t = handTurns(mins, sweep ? sec : Math.floor(sec));
     hands.hour.rotation.z = -(now.time !== null || seconds === 0 ? mins % 720 : (mins % 720) + sec / 60) / 720 * TAU;
@@ -559,7 +886,6 @@ export function makeWatch(look: Look): Watch {
     head,
     strap,
     hands,
-    glint,
     show,
     key: watchKey(look),
     dispose: () => kit.dispose(),

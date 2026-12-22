@@ -37,6 +37,7 @@ Each page is its own HTML file (`data-page` picks what to show). After changing 
 
 ## Progress
 
+- 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: first version: opening film, home, builder with live price, set-a-moment page with engraved back, fit and care, try-on booking, gallery, about.
 - 2026-12-22: collection upgrade: diver, chronograph, digital (seven-segment LCD) and smart styles, a curb-chain strap, a Collection page replacing Gallery, home groups and a chain section, and a coded loading page replacing the film.
 

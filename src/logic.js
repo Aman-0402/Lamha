@@ -159,6 +159,73 @@ export function quote(pick, data) {
   return { lines, total, days: move.days + (engraved ? 1 : 0) + (pick.water === "10" ? 1 : 0) };
 }
 
+/* ---------- The watch finder ---------- */
+
+/** What a buyer says they will do in it, the cases to try first, and the cheaper ones to fall back on. */
+export const FINDER_CASES = {
+  office: { first: ["round", "tank", "tonneau", "cushion", "octagon"], fallback: ["digital"] },
+  outdoor: { first: ["diver", "chrono"], fallback: ["digital", "round"] },
+  smart: { first: ["smart", "digital"], fallback: ["round"] },
+  gift: { first: ["cushion", "tonneau", "round", "octagon", "tank"], fallback: ["digital"] },
+};
+export const FINDER_BUDGET = { low: 7000, mid: 12000, open: Infinity };
+/** The colours of each mood: case metal, dial and a leather strap. */
+export const FINDER_MOODS = {
+  warm: { metal: "gold", dial: "ivory", strap: "tan" },
+  cool: { metal: "steel", dial: "midnight", strap: "tan" },
+  quiet: { metal: "black", dial: "black", strap: "black" },
+  soft: { metal: "rose", dial: "salmon", strap: "tan" },
+};
+
+/**
+ * Three answers and a wrist in, one watch out. Cases are tried in the order of what the buyer will do in it:
+ * one inside the budget that sits well on the wrist wins, then the order decides.
+ * Returns the choices, the price, how it fits, and whether the first choice had to be left out for its price.
+ */
+export function findWatch({ use, wrist, budget, mood }, data) {
+  const cap = FINDER_BUDGET[budget] ?? Infinity;
+  const look = FINDER_MOODS[mood] ?? FINDER_MOODS.cool;
+  const plan = FINDER_CASES[use] ?? FINDER_CASES.office;
+  const order = [...plan.first, ...plan.fallback];
+  const rich = cap === Infinity;
+  const tries = order.map((id, rank) => {
+    const shape = data.cases.find((c) => c.id === id);
+    const size = bestSize(wrist, shape, data.sizes);
+    const fit = caseFit({ wrist, mm: size.mm, reach: shape.reach, across: shape.across });
+    const smart = shape.group === "smart";
+    const wet = use === "outdoor";
+    const pick = {
+      shape: id,
+      metal: look.metal,
+      dial: look.dial,
+      // Leather and water do not mix, so the sports watches go on nylon, or a bracelet for the rich cool one.
+      strap: smart ? "black" : wet ? (rich && mood === "cool" ? "bracelet" : "nylon") : look.strap,
+      size: size.id,
+      move: id === "smart" ? "smart" : id === "digital" ? "digital" : rich && (use === "office" || use === "gift") ? "automatic" : "quartz",
+      glass: rich && !smart ? "sapphire" : "mineral",
+      water: wet ? "10" : "3",
+      time: null,
+      text: "",
+      back: false,
+    };
+    return { shape, size, fit, pick, price: quote(pick, data), rank, kept: plan.first.includes(id) };
+  });
+  const score = (t) => (t.price.total <= cap ? 0 : 4) + (t.fit.verdict === "over" ? 2 : t.fit.verdict === "snug" ? 1 : 0);
+  tries.sort((a, b) => score(a) - score(b) || a.rank - b.rank);
+  const first = tries.find((t) => t.shape.id === plan.first[0]);
+  const best = tries[0];
+  return {
+    pick: best.pick,
+    shape: best.shape,
+    size: best.size,
+    fit: best.fit,
+    price: best.price,
+    // The case the buyer would have got first, when the price or the fit moved us to another one.
+    swapped: first && first !== best ? { shape: first.shape, why: first.price.total > cap ? "price" : "fit" } : null,
+    overBudget: best.price.total > cap,
+  };
+}
+
 /* ---------- The address bar ---------- */
 
 const KEYS = { shape: "s", metal: "m", dial: "d", strap: "b", size: "z", move: "v", glass: "g", water: "w" };

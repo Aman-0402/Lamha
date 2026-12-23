@@ -48,6 +48,7 @@ export function buildPiece(_start: Look): Model {
         born = snap ? -10 : time;
       }
       watch!.show(time, look);
+      model.night = watch!.night;
       const age = time - born;
       float.scale.setScalar(age < 0.5 ? 1 - 0.1 * Math.exp(-age * 9) * (1 - age * 2) : 1);
     },

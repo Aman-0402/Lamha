@@ -17,6 +17,8 @@ export type Look = {
   text: string;
   /** Show the back of the case. */
   back: boolean;
+  /** Lights out: the lume on the dial and hands glows. */
+  night?: boolean;
 };
 
 const TAU = Math.PI * 2;
@@ -42,6 +44,9 @@ const DIAL: Record<DialId, DialSkin> = {
   black: { base: "#17181b", deep: "#050506", ink: "#e9eaee", style: "batons", burst: false, hands: "" },
   salmon: { base: "#edbca9", deep: "#d59c88", ink: "#3a2018", style: "numerals", burst: false, hands: "#3a2018", brushed: true },
 };
+
+/** The pale green that lume glows. */
+const LUME = "#a8ffc8";
 
 const STRAP_COLOR: Partial<Record<StrapId, string>> = { tan: "#7d4a28", black: "#1b1b1e", olive: "#4e5a2f", nylon: "#1b2d57" };
 
@@ -96,7 +101,9 @@ function onOutline(pts: THREE.Vector2[], k: number, grow = 1): THREE.Vector2 {
   return new V2(Math.cos(ang) * len * grow, Math.sin(ang) * len * grow);
 }
 
-function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.Vector2[], skin: DialSkin, metal: MetalId, move: MoveId, dial: DialId, shape: CaseId) {
+/** With `lume` set only the glowing marks are drawn, on black: this is the picture that lights up in the dark. */
+function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.Vector2[], skin: DialSkin, metal: MetalId, move: MoveId, dial: DialId, shape: CaseId, lume = false) {
+  if (lume) skin = { ...skin, base: "#000", deep: "#000", ink: LUME, burst: false, brushed: false };
   const sport = shape === "diver" || shape === "chrono";
   const style = sport ? "batons" : skin.style;
   const k = S / 2 / E; // pixels per unit
@@ -119,12 +126,12 @@ function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.
       g.fillRect(x, 0, 1, S);
     }
   }
-  const metalLight = METAL[metal].light;
+  const metalLight = lume ? LUME : METAL[metal].light;
   const markColor = skin.style === "numerals" ? skin.ink : metalLight;
 
   // Minute track.
   g.fillStyle = skin.style === "numerals" ? skin.ink : "rgba(255,255,255,0.7)";
-  for (let m = 0; m < 60; m++) {
+  for (let m = 0; m < 60 && !lume; m++) {
     if (m % 5 === 0) continue;
     const [x, y] = px(onOutline(pts, m / 60, 0.855));
     g.beginPath();
@@ -185,6 +192,7 @@ function drawDial(g: CanvasRenderingContext2D, S: number, E: number, pts: THREE.
       g.restore();
     }
   }
+  if (lume) return;
   // Words: the name under twelve, the movement above six.
   const top = px(onOutline(pts, 0, 0.5));
   const bottom = px(onOutline(pts, 0.5, 0.52));
@@ -546,6 +554,8 @@ export type Watch = {
   hands: { hour: THREE.Group; minute: THREE.Group; second: THREE.Group };
   /** Shows the dynamic bits: hands, the back and its words. */
   show: (seconds: number, look: Look) => void;
+  /** How far the lights have gone out, 0 to 1. */
+  readonly night: number;
   /** Reads the key that tells whether the shape changed. */
   key: string;
   dispose: () => void;
@@ -601,11 +611,8 @@ export function makeWatch(look: Look): Watch {
     screen ? drawScreen(g, S, REST) : drawDial(g, S, E, scaled(pts, 1), skin, look.metal, look.move, look.dial, look.shape),
   );
   dialTex.anisotropy = 8;
-  put(
-    head, dialShape,
-    screen === "smart" ? kit.own(new THREE.MeshBasicMaterial({ map: dialTex })) : m("#ffffff", { map: dialTex, roughness: screen ? 0.4 : 0.62, metalness: 0.05 }),
-    0, 0, 0.02, false,
-  );
+  const dialMat = screen === "smart" ? kit.own(new THREE.MeshBasicMaterial({ map: dialTex })) : m("#ffffff", { map: dialTex, roughness: screen ? 0.4 : 0.62, metalness: 0.05 });
+  put(head, dialShape, dialMat, 0, 0, 0.02, false);
   const sport = look.shape === "diver" || look.shape === "chrono";
   if (sport) {
     const outer = R * 1.02;
@@ -624,7 +631,7 @@ export function makeWatch(look: Look): Watch {
   head.add(glass);
 
   // Hands.
-  const handMat = m(skin.hands || mp.light, { roughness: 0.3, metalness: 0.9, envMapIntensity: 1.5 });
+  const handMat = m(skin.hands || mp.light, { roughness: 0.3, metalness: 0.9, envMapIntensity: 1.5, emissive: LUME, emissiveIntensity: 0 });
   const reach = Math.min(a, b) * 0.74;
   const hands = {
     hour: hand(kit, reach * 0.62, 0.075, 0.12, handMat, 0.055),
@@ -825,7 +832,21 @@ export function makeWatch(look: Look): Watch {
 
   center.position.z = -zc;
 
-  const mix = { back: look.back ? 1 : 0, strap: 1 };
+  const mix = { back: look.back ? 1 : 0, strap: 1, night: 0 };
+  // The lume picture is drawn the first time the lights go out, so a watch that never goes dark never pays for it.
+  let lumeMapped = false;
+  function glow(level: number) {
+    if (level > 0 && !lumeMapped && screen !== "smart") {
+      lumeMapped = true;
+      const std = dialMat as THREE.MeshStandardMaterial;
+      // A screen lights itself; a printed dial lights only its marks.
+      std.emissiveMap = screen === "lcd" ? dialTex : kit.canvasTex(1024, 1024, (g, S) => drawDial(g, S, E, scaled(pts, 1), skin, look.metal, look.move, look.dial, look.shape, true));
+      std.emissive.set("#ffffff");
+      std.needsUpdate = true;
+    }
+    if (lumeMapped) (dialMat as THREE.MeshStandardMaterial).emissiveIntensity = level * (screen === "lcd" ? 0.55 : 1.5);
+    handMat.emissiveIntensity = level * 1.6;
+  }
   let drawn = "";
 
   function show(seconds: number, now: Look) {
@@ -877,6 +898,13 @@ export function makeWatch(look: Look): Watch {
     strap.visible = mix.strap > 0.03;
     strap.scale.setScalar(Math.max(0.001, mix.strap));
     if (now.text !== drawnText) paintBack(now.text);
+
+    // The lights going out, and the lume answering.
+    const goalNight = now.night ? 1 : 0;
+    const before = mix.night;
+    mix.night += (goalNight - mix.night) * 0.09;
+    if (Math.abs(goalNight - mix.night) < 0.004) mix.night = goalNight;
+    if (mix.night !== before || (mix.night > 0 && !lumeMapped)) glow(mix.night);
   }
   paintBack(look.text);
 
@@ -887,6 +915,9 @@ export function makeWatch(look: Look): Watch {
     strap,
     hands,
     show,
+    get night() {
+      return mix.night;
+    },
     key: watchKey(look),
     dispose: () => kit.dispose(),
   };

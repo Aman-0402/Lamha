@@ -28,12 +28,17 @@ export default function App() {
           <div>
             <Wordmark />
             <p>{PLACE.tagline}</p>
-            <p>{PLACE.hours}.</p>
+            <p>{PLACE.address}</p>
+            <p>{PLACE.hours}. Closed on Sundays.</p>
           </div>
           <nav aria-label="Footer pages">
             {NAV.map(({ label, slug }) => <a key={label} href={href(slug)}>{label}</a>)}
           </nav>
-          <p>Sample website by <a href={whatsappUrl(DEVELOPER.phone, `I want a website like ${PLACE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a></p>
+          <div className="foot-talk">
+            <a className="btn small" href={`tel:+91${PLACE.phone}`}><Phone size={18} aria-hidden />Call the shop</a>
+            <a className="btn small" href={hello} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+          </div>
+          <p className="foot-credit">Sample website by <a href={whatsappUrl(DEVELOPER.phone, `I want a website like ${PLACE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a></p>
         </div>
       </footer>
 

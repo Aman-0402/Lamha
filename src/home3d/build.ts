@@ -21,6 +21,8 @@ export type Model = {
   readonly animated: boolean;
   /** How bright the room is, 1 or less. */
   mood: number;
+  /** 0 to 1: how dark the room has gone, so the lume shows. Only the watch has one. */
+  night?: number;
   /** `time` in seconds. At time 0 everything snaps to rest. */
   update: (time: number, look: Look) => void;
   /** A tap on the picture: returns true when it did something. */

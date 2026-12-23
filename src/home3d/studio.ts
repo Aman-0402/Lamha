@@ -39,11 +39,12 @@ export function makeStudio(preserve = false) {
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   scene.add(camera);
 
-  /** 1 is a bright room; less is a dimmed one (rest time). */
-  function setMood(k: number) {
-    hemi.intensity = 0.85 * (0.4 + 0.6 * k);
-    sun.intensity = 2.3 * (0.25 + 0.75 * k);
-    renderer.toneMappingExposure = 0.95 * (0.82 + 0.18 * k);
+  /** 1 is a bright room; less is a dimmed one. `night` goes from 0 to 1 as the lights go out. */
+  function setMood(k: number, night = 0) {
+    hemi.intensity = 0.85 * (0.4 + 0.6 * k) * (1 - 0.92 * night);
+    sun.intensity = 2.3 * (0.25 + 0.75 * k) * (1 - 0.95 * night);
+    scene.environmentIntensity = 0.8 * (1 - 0.9 * night);
+    renderer.toneMappingExposure = 0.95 * (0.82 + 0.18 * k) * (1 + 0.35 * night);
   }
 
   const look = (distance: number, target: THREE.Vector3, azimuth: number, elevation: number) => {

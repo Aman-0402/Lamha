@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   addMonths, bestSize, caseFit, cleanText, covers, dayHasRoom, dialText, freeSlots, fromQuery, handTurns, isOpenDay, parseClock, parseWrist,
-  quote, readyDay, rupees, serviceDue, slotTaken, strapFor, toQuery, wristWidth, today, whatsappUrl, watchText, visitText,
+  findWatch, quote, readyDay, rupees, serviceDue, slotTaken, strapFor, toQuery, wristWidth, today, whatsappUrl, watchText, visitText,
 } from "../src/logic.js";
 
 const data = {
@@ -145,4 +145,77 @@ test("the made-up diary is steady and Sundays are closed", () => {
   assert.ok(taken / all > 0.15 && taken / all < 0.45);
   assert.match(visitText({ place: "Lamha", what: "a round watch", day: "2026-12-23", time: "4 pm", name: "A" }), /Wed 23 Dec at 4 pm/);
   assert.equal(today(new Date("2026-12-22T20:00:00Z")), "2026-12-23");
+});
+
+const finderData = {
+  cases: [
+    { id: "round", group: "dress", name: "Round", price: 5200, reach: 1.2, across: 1 },
+    { id: "tank", group: "dress", name: "Tank", price: 5800, reach: 1.15, across: 0.72 },
+    { id: "tonneau", group: "dress", name: "Tonneau", price: 6800, reach: 1.24, across: 0.82 },
+    { id: "cushion", group: "dress", name: "Cushion", price: 6400, reach: 1.18, across: 1 },
+    { id: "octagon", group: "dress", name: "Octagon", price: 7200, reach: 1.2, across: 1 },
+    { id: "diver", group: "sport", name: "Diver", price: 8400, reach: 1.22, across: 1 },
+    { id: "chrono", group: "sport", name: "Chronograph", price: 9800, reach: 1.22, across: 1 },
+    { id: "digital", group: "smart", name: "Digital", price: 3200, reach: 1.12, across: 0.9 },
+    { id: "smart", group: "smart", name: "Smart", price: 12900, reach: 1.2, across: 0.86 },
+  ],
+  metals: [{ id: "steel", name: "Steel", extra: 0 }, { id: "gold", name: "Gold tone", extra: 1800 }, { id: "rose", name: "Rose", extra: 1800 }, { id: "black", name: "Black steel", extra: 1200 }],
+  dials: ["ivory", "midnight", "forest", "black", "salmon"].map((id) => ({ id, name: id, extra: 0 })),
+  straps: [
+    { id: "tan", name: "Tan leather", extra: 300 }, { id: "black", name: "Black leather", extra: 300 }, { id: "nylon", name: "Navy nylon", extra: 0 },
+    { id: "bracelet", name: "Bracelet", extra: 1800 },
+  ],
+  sizes: [{ id: "s", mm: 34, extra: 0 }, { id: "m", mm: 38, extra: 0 }, { id: "l", mm: 42, extra: 400 }],
+  moves: [
+    { id: "quartz", name: "Quartz", extra: 0, days: 2 }, { id: "automatic", name: "Automatic", extra: 6500, days: 5 },
+    { id: "smart", name: "Smart", extra: 0, days: 4 }, { id: "digital", name: "Digital", extra: 0, days: 2 },
+  ],
+  glass: [{ id: "mineral", name: "Mineral glass", extra: 0 }, { id: "sapphire", name: "Sapphire", extra: 1800 }],
+  water: [{ id: "3", name: "3 ATM", extra: 0 }, { id: "10", name: "10 ATM", extra: 900 }],
+  engrave: { price: 300 },
+};
+
+test("the finder: an office watch in the budget is the first dress case, in the colours asked for", () => {
+  const r = findWatch({ use: "office", wrist: 16, budget: "mid", mood: "warm" }, finderData);
+  assert.equal(r.shape.id, "round");
+  assert.equal(r.pick.metal, "gold");
+  assert.equal(r.pick.dial, "ivory");
+  assert.equal(r.pick.strap, "tan");
+  assert.equal(r.pick.move, "quartz");
+  assert.equal(r.overBudget, false);
+  assert.equal(r.swapped, null);
+  assert.equal(r.price.total, 5200 + 1800 + 300);
+});
+
+test("the finder: sports watches go on nylon, with 10 ATM water, never on leather", () => {
+  const r = findWatch({ use: "outdoor", wrist: 17, budget: "mid", mood: "cool" }, finderData);
+  assert.equal(r.shape.id, "diver");
+  assert.equal(r.pick.strap, "nylon");
+  assert.equal(r.pick.water, "10");
+});
+
+test("the finder: a budget that is too small moves to a cheaper case and says so", () => {
+  const r = findWatch({ use: "outdoor", wrist: 16, budget: "low", mood: "cool" }, finderData);
+  assert.equal(r.shape.id, "digital");
+  assert.equal(r.swapped.shape.id, "diver");
+  assert.equal(r.swapped.why, "price");
+  assert.equal(r.pick.move, "digital");
+  assert.ok(r.price.total <= 7000);
+});
+
+test("the finder: no limit buys the best of everything the case can take", () => {
+  const r = findWatch({ use: "gift", wrist: 15, budget: "open", mood: "soft" }, finderData);
+  assert.equal(r.shape.id, "cushion");
+  assert.equal(r.pick.move, "automatic");
+  assert.equal(r.pick.glass, "sapphire");
+  assert.equal(r.pick.metal, "rose");
+  assert.equal(r.price.days, 5);
+});
+
+test("the finder: the size follows the wrist and a smart watch is its own movement", () => {
+  const small = findWatch({ use: "smart", wrist: 14.5, budget: "open", mood: "quiet" }, finderData);
+  assert.equal(small.shape.id, "smart");
+  assert.equal(small.pick.move, "smart");
+  assert.equal(small.pick.size, "s");
+  assert.equal(small.pick.strap, "black");
 });

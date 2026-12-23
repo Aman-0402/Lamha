@@ -39,7 +39,7 @@ export const CASES: CaseShape[] = [
   { id: "tank", group: "dress", name: "Tank", blurb: "Tall and slim, with a straight line from strap to strap. Dressy and light.", price: 5800, reach: 1.15, across: 0.72 },
   { id: "octagon", group: "dress", name: "Octagon", blurb: "Eight flat sides that catch the light one after another. A bold shape for a thin wrist.", price: 7200, reach: 1.2, across: 1 },
   { id: "tonneau", group: "dress", name: "Tonneau", blurb: "Barrel-shaped, curved to follow the wrist. Wears comfortably all day.", price: 6800, reach: 1.24, across: 0.82 },
-  { id: "diver", group: "sport", name: "Diver", blurb: "A round case with a turning bezel, a screwed-down crown and hands that glow in the dark. Made for the pool, the sea and the shower.", price: 8400, reach: 1.22, across: 1 },
+  { id: "diver", group: "sport", name: "Diver", blurb: "A round case with a turning bezel, a screwed-down crown and hands that glow in the dark: turn the lights off in the 3D view to see them. Made for the pool, the sea and the shower.", price: 8400, reach: 1.22, across: 1 },
   { id: "chrono", group: "sport", name: "Chronograph", blurb: "Three small dials and two buttons that time anything to a fraction of a second. A stopwatch you wear.", price: 9800, reach: 1.22, across: 1 },
   { id: "digital", group: "smart", name: "Digital", blurb: "A square screen with the time, the date, an alarm and a stopwatch. Light, loud and cheerful, and nearly impossible to break.", price: 3200, reach: 1.12, across: 0.9 },
   { id: "smart", group: "smart", name: "Smart", blurb: "A bright screen with the time, your steps and the date. Charges in an hour and lasts a week. The hands are drawn on the glass.", price: 12900, reach: 1.2, across: 0.86 },
@@ -184,4 +184,36 @@ export const VISIT_STEPS = [
   { title: "You wear each one", text: "Walk about, check it under the shop lights and by the window, and ask to see it on a different strap." },
   { title: "We size it", text: "Straps are cut or linked to your wrist while you wait." },
   { title: "You decide", text: "No pressure. If you want it, we set the hands to your moment and have it ready in two to five days." },
+];
+
+/* ---------- The watch finder ---------- */
+
+export type UseId = "office" | "outdoor" | "smart" | "gift";
+export type BudgetId = "low" | "mid" | "open";
+export type MoodId = "warm" | "cool" | "quiet" | "soft";
+
+export const FINDER = {
+  use: [
+    { id: "office", name: "Office and functions", note: "Shirt cuffs, weddings, every day" },
+    { id: "outdoor", name: "Gym, pool and outdoors", note: "Sweat, splashes and knocks" },
+    { id: "smart", name: "A busy day on the go", note: "Steps, alarms and a stopwatch" },
+    { id: "gift", name: "A gift", note: "Something to keep for years" },
+  ] as { id: UseId; name: string; note: string }[],
+  budget: [
+    { id: "low", name: "Up to ₹7,000", note: "" },
+    { id: "mid", name: "₹7,000 to ₹12,000", note: "" },
+    { id: "open", name: "No limit", note: "" },
+  ] as { id: BudgetId; name: string; note: string }[],
+  mood: [
+    { id: "warm", name: "Warm gold", note: "Gold tone, ivory dial" },
+    { id: "cool", name: "Cool steel", note: "Steel, midnight dial" },
+    { id: "quiet", name: "Quiet black", note: "Black steel and dial" },
+    { id: "soft", name: "Soft rose", note: "Rose gold tone, salmon dial" },
+  ] as { id: MoodId; name: string; note: string }[],
+};
+
+/** Made-up people for a made-up shop. They have no photos. */
+export const TEAM = [
+  { initials: "DM", name: "Dhruv Mehta", role: "Watchmaker", line: "Sets every watch against a reference clock before it leaves, and checks the second hand twice." },
+  { initials: "SK", name: "Sana Khan", role: "Strap fitter", line: "Adds and removes links while you wait. Strap fitting is free for as long as you own the watch." },
 ];

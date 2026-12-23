@@ -2,15 +2,24 @@ import { useMemo, useState } from "react";
 import { ArrowRight, CalendarCheck, Clock, MapPin, Ruler, Watch } from "lucide-react";
 import { START } from "./home3d/start";
 import { caseFit, dialText, parseWrist, quote, rupees, bestSize, toQuery } from "./logic.js";
-import { DATA, PICK0 } from "./pick";
+import { DATA, PICK0, movesFor } from "./pick";
 import { href } from "./nav";
 import { dialOf, photo } from "./shared";
-import { CASES, DIALS, GROUPS, PLACE, PROMISES, SIZES, STEPS, type CaseId, type DialId, type GroupId } from "./site";
+import { CASES, DIALS, GROUPS, METALS, PLACE, PROMISES, SIZES, STEPS, STRAPS, type CaseId, type DialId, type GroupId } from "./site";
+import { Finder } from "./Finder";
 import { Stage } from "./Stage";
 import { ClockSetter, WristDraw } from "./Widgets";
 
 /** The picture that stands for each family. */
 const TILE: Record<GroupId, CaseId> = { dress: "cushion", sport: "diver", smart: "smart" };
+/** Every case, metal, dial, strap, size and movement that can go together. Counted, not guessed. */
+const WAYS = CASES.reduce((sum, c) => sum + METALS.length * DIALS.length * STRAPS.length * SIZES.length * movesFor(c.id).length, 0);
+const FACTS = [
+  { n: String(CASES.length), label: "styles, from dress to diver and smart" },
+  { n: String(DIALS.length), label: "dials, from ivory to midnight blue" },
+  { n: String(STRAPS.length), label: "straps, from leather to a curb chain" },
+  { n: WAYS.toLocaleString("en-IN"), label: "ways to build one, before the engraving" },
+];
 const NEW = CASES.filter((c) => ["diver", "chrono", "smart"].includes(c.id));
 
 /** Watches on a chain: each opens in the builder with the chain already on. */
@@ -44,7 +53,7 @@ export function Home() {
             </div>
           </div>
           <div className="hero-stage">
-            <Stage kind="watch" look={look} still="hero" label={`${chosen.name} dial watch`} sway hint="Drag to turn" />
+            <Stage kind="watch" look={look} still="hero" label={`${chosen.name} dial watch`} sway hint="Drag to turn" tools />
             <div className="finish" role="group" aria-label="Dial">
               {DIALS.map((d) => (
                 <button key={d.id} type="button" className="swatch" data-d={d.id} aria-pressed={dial === d.id} aria-label={d.name} title={d.name} onClick={() => setDial(d.id)} />
@@ -77,6 +86,20 @@ export function Home() {
               );
             })}
           </ul>
+        </div>
+      </section>
+
+      <section className="facts" aria-label="What there is to choose from">
+        <ul className="wrap">
+          {FACTS.map((f) => <li key={f.label}><strong>{f.n}</strong><span>{f.label}</span></li>)}
+        </ul>
+      </section>
+
+      <section className="section" id="finder">
+        <div className="wrap">
+          <h2>Not sure which one? Tell us four things.</h2>
+          <p className="lead">What you do in it, what you can spend, the look you like and your wrist. The watch changes as you answer.</p>
+          <Finder />
         </div>
       </section>
 
@@ -149,7 +172,7 @@ export function Home() {
       <section className="section tint">
         <div className="wrap split">
           <div className="shopcard">
-            <Stage kind="shop" still="shop" label="A cut-away of the Lamha shop: a cabinet wall of watches, a counter and a watchmaker's bench" hint="Drag to turn the shop" />
+            <Stage kind="shop" still="shop" label="A cut-away of the Lamha shop: a cabinet wall of watches, a counter and a watchmaker's bench" hint="Drag to turn the shop" tools />
           </div>
           <div>
             <h2>A small shop with a loud clock</h2>

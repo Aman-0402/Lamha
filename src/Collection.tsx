@@ -45,7 +45,7 @@ function Detail({ item, onClose }: { item: CaseShape; onClose: () => void }) {
     <dialog ref={dialog} className="detail" aria-label={item.name} onClose={onClose} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
       <button type="button" className="detail-x" onClick={() => dialog.current?.close()} aria-label="Close"><X size={22} aria-hidden /></button>
       <div className="detail-grid">
-        <Stage kind="watch" look={look} still={`case-${item.id}`} live label={label} hint="Drag to turn" wideShape={false} />
+        <Stage kind="watch" look={look} still={`case-${item.id}`} live label={label} hint="Drag to turn" wideShape={false} tools />
         <div className="detail-info">
           <h2>{item.name}</h2>
           <p>{item.blurb}</p>

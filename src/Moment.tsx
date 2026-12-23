@@ -40,7 +40,7 @@ export function Moment() {
         <p className="lead">Every watch keeps time. Yours can keep one minute for good. Choose the minute the hands stop at, write what the back says, and turn it over to see it.</p>
         <div className="stay-grid">
           <div className="bench">
-            <Stage kind="watch" look={look} still="hero" live={wasSet || back} label={`A ${caseOf(pick.shape).name.toLowerCase()} watch set to ${dialText(mins)}`} hint="Drag to turn" />
+            <Stage kind="watch" look={look} still="hero" live={wasSet || back} label={`A ${caseOf(pick.shape).name.toLowerCase()} watch set to ${dialText(mins)}`} hint="Drag to turn" tools />
             <button type="button" className="btn small sunbtn" aria-pressed={back} onClick={() => setBack(!back)}>
               <RotateCw size={18} aria-hidden />{back ? "Show the front" : "Turn it over"}
             </button>

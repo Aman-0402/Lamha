@@ -6,7 +6,19 @@ import { buildModel, START, type Look, type Model } from "./build";
 import { fontReady } from "./kit";
 import { makeStudio } from "./studio";
 
-export type View = { show: (kind: Kind) => void; set: (look: Look) => void; dispose: () => void };
+export type View = {
+  show: (kind: Kind) => void;
+  set: (look: Look) => void;
+  /** A swing to the left (-1) or right (1). */
+  nudge: (dir: -1 | 1) => void;
+  /** Turns by itself until switched off; returns whether it is on. */
+  auto: (on?: boolean) => boolean;
+  /** Moves in (1) or out (-1). */
+  zoom: (dir: -1 | 1) => void;
+  /** Back to the first angle and distance. */
+  reset: () => void;
+  dispose: () => void;
+};
 
 const clamp = THREE.MathUtils.clamp;
 
@@ -39,13 +51,16 @@ export function startView(
   let down: { x: number; y: number; turn: number; t: number; at: number } | null = null;
   let gone = false;
   let seconds = 0;
+  let autoTurn = false;
+  let zoomK = 1;
+  let homing = false;
   const goal = { distance: 12, target: new THREE.Vector3() };
   const at = { distance: 0, target: new THREE.Vector3(), azimuth: 0.62, elevation: 0.3 };
   const ray = new THREE.Raycaster();
 
   function frame() {
     if (!model) return;
-    goal.distance = studio.fit(model.radius);
+    goal.distance = studio.fit(model.radius) * zoomK;
     goal.target.copy(model.target);
     if (!at.distance || still) {
       at.distance = goal.distance;
@@ -84,6 +99,22 @@ export function startView(
       spin *= 0.93 ** step;
       moving = true;
     }
+    if (!down && autoTurn) {
+      turn += 0.0075 * step;
+      moving = true;
+    }
+    if (homing) {
+      if (down) homing = false;
+      else {
+        turn += (0 - turn) * (1 - 0.86 ** step);
+        spin = 0;
+        moving = true;
+        if (Math.abs(turn) < 0.004) {
+          turn = 0;
+          homing = false;
+        }
+      }
+    }
     const swaying = sway && !still && !down;
     const angle = turn + (swaying ? Math.sin(time / 2800) * 0.28 : 0);
     if (Math.abs(angle - turntable.rotation.y) > 0.02) shadowStale = true;
@@ -98,6 +129,8 @@ export function startView(
       moving = true;
     }
 
+    // The lights going out or coming back take a moment, even for someone who asked for no motion.
+    if (model && (model.night ?? 0) !== (want.night ? 1 : 0)) moving = true;
     const animated = !!(model as Model | null)?.animated && !still;
     // Things that move by themselves are drawn thirty times a second, which is plenty.
     if (!moving && !down && animated && time - lastDraw < 32) {
@@ -108,7 +141,7 @@ export function startView(
 
     seconds = still ? 0 : time / 1000;
     (model as Model | null)?.update(seconds, want);
-    studio.setMood((model as Model | null)?.mood ?? 1);
+    studio.setMood((model as Model | null)?.mood ?? 1, (model as Model | null)?.night ?? 0);
     // A look that changed (colour, tint) must show in the next frame too.
     if (shadowStale || animated || moving) renderer.shadowMap.needsUpdate = true;
     shadowStale = false;
@@ -198,6 +231,34 @@ export function startView(
     },
     set(next) {
       want = next;
+      wake();
+    },
+    nudge(dir) {
+      autoTurn = false;
+      homing = false;
+      spin += dir * 0.035;
+      wake();
+    },
+    auto(on = !autoTurn) {
+      autoTurn = on;
+      if (on) {
+        spin = 0;
+        homing = false;
+      }
+      wake();
+      return autoTurn;
+    },
+    zoom(dir) {
+      zoomK = clamp(zoomK * (dir > 0 ? 0.8 : 1.25), 0.5, 1.3);
+      wake();
+    },
+    reset() {
+      autoTurn = false;
+      zoomK = 1;
+      // The shortest way round to the first angle.
+      turn -= Math.round(turn / (Math.PI * 2)) * Math.PI * 2;
+      spin = 0;
+      homing = true;
       wake();
     },
     dispose() {

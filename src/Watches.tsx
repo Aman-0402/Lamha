@@ -22,7 +22,7 @@ export function Watches() {
         <p className="lead">Choose a style, a metal, a dial and a strap and watch the price add up. The watch keeps the real time. Drag to turn it.</p>
         <div className="stay-grid">
           <div className="bench">
-            <Stage kind="watch" look={look} still="hero" live={!wasStart} label={`${dialOf(pick.dial).name} ${c.group === "smart" ? "face" : "dial"} ${c.name.toLowerCase()} watch`} hint="Drag to turn" />
+            <Stage kind="watch" look={look} still="hero" live={!wasStart} label={`${dialOf(pick.dial).name} ${c.group === "smart" ? "face" : "dial"} ${c.name.toLowerCase()} watch`} hint="Drag to turn" tools />
             <p className="bench-says" aria-live="polite">
               <b>{c.name}</b>, {metalOf(pick.metal).name.toLowerCase()}, {dialOf(pick.dial).name.toLowerCase()} {c.group === "smart" ? "face" : "dial"}. {rupees(q.total)}
             </p>

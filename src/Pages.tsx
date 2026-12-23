@@ -1,6 +1,6 @@
 import { CalendarCheck, Clock, MapPin, Phone, RotateCw, Wrench } from "lucide-react";
 import { href } from "./nav";
-import { FAQ, PLACE } from "./site";
+import { FAQ, PLACE, TEAM } from "./site";
 import { Stage } from "./Stage";
 
 export function About() {
@@ -11,7 +11,7 @@ export function About() {
         <p className="lead">Lamha means a moment. It is a small, made-up watch shop in Vadodara, built to show what a watch shop's website can do. Everything on it, from the prices to the address, is a sample.</p>
 
         <ul className="cards4 does">
-          <li><Watch3 /><h2>We sell</h2><p>Watches built to order: nine styles from dress to diver, digital and smart, in five dials and five straps.</p></li>
+          <li><Watch3 /><h2>We sell</h2><p>Watches built to order: nine styles from dress to diver, digital and smart, in five dials and six straps.</p></li>
           <li><RotateCw size={26} aria-hidden /><h2>We engrave</h2><p>Two lines on the back, and the hands set to the minute you choose.</p></li>
           <li><Wrench size={26} aria-hidden /><h2>We look after</h2><p>Batteries, straps, seals and services. Strap fitting is free for life.</p></li>
           <li><Clock size={26} aria-hidden /><h2>We keep time</h2><p>Every watch is set against a reference clock before it leaves.</p></li>
@@ -31,6 +31,17 @@ export function About() {
             <div className="actions"><a className="btn main" href={href("visit/")}><CalendarCheck size={18} aria-hidden />Try one on</a></div>
           </div>
         </div>
+
+        <h2>Behind the counter</h2>
+        <ul className="team">
+          {TEAM.map((t) => (
+            <li key={t.name}>
+              <span className="badge" aria-hidden>{t.initials}</span>
+              <div><h3>{t.name}</h3><p className="role">{t.role}</p><p>{t.line}</p></div>
+            </li>
+          ))}
+        </ul>
+        <p className="fine">Made-up people for a made-up shop.</p>
 
         <h2>Questions</h2>
         <div className="faq">
